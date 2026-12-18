@@ -112,6 +112,15 @@ h1{font-size:21px;margin:6px 0 2px}.sub{color:var(--sub);font-size:14px;margin:0
 .gxws p{font-size:13px;line-height:1.55;margin:6px 0}
 body.pdfmode .gxt th{background:#2f9e5b}body.pdfmode .gxi{background:#fff;color:#111}
 .stg{display:inline-block;font-size:12.5px;font-weight:800;color:var(--pri);background:var(--ok);border-radius:999px;padding:3px 10px;margin:2px 0 6px}
+.sty{display:flex;flex-direction:column;gap:10px}
+.sb{display:flex;gap:10px;align-items:flex-start;animation:lup .45s both;cursor:pointer}
+.sb .sav{font-size:30px;flex:none;width:40px;text-align:center}
+.sbx{background:var(--card);border:2px solid var(--line);border-radius:4px 16px 16px 16px;padding:8px 12px;transition:border-color .2s,background .2s}
+.sb.nar .sbx{border-style:dashed;border-radius:12px;background:transparent}
+.sb.on .sbx{border-color:var(--pri);background:var(--ok)}
+.snm{font-size:12px;color:var(--sub)}.sen{font-size:17px;line-height:1.5}.sko{display:none;font-size:13.5px;color:var(--sub);margin-top:3px}
+.sty.showko .sko{display:block}
+.hwauto{border-color:var(--gold)!important;background:#fff8e6}
 .lkey{color:var(--pri);border-bottom:4px solid var(--gold);padding:0 2px}
 .blk{display:inline-block;min-width:64px;padding:0 10px;margin:0 4px;border-bottom:4px solid var(--gold);color:var(--sub);animation:lshk 1s infinite}
 .blk.ok{animation:ldrop .55s cubic-bezier(.2,1.6,.4,1);color:var(--pri);border-color:var(--pri)}
@@ -1759,6 +1768,8 @@ function home(){
     S.hw.u.forEach(function(i){var dn=S.hw.done.indexOf(i)>=0;h+='<button class="unit" data-hw="'+i+'"><div class="e">'+UNITS[i].e+'</div><div><b>'+esc(UNITS[i].n)+(dn?' ✅':'')+'</b><span>'+esc(UNITS[i].t)+(dn?' · 완료':' · 눌러서 시작')+'</span></div></button>'});
     h+='</div>';
   }
+  var ahd=autoHwDay();if(ahd){var ahu=Object.keys(S.ld).filter(function(i){return S.ld[i]===ahd&&UNITS[i]&&UNITS[i].t===S.lv}).length,ahm=((S.mw||{})[ahd]||[]).length;
+    h+='<button class="unit hwauto" id="ahw"><div class="e">📝</div><div><b>'+(ahd===today?'오늘의 숙제':'밀린 숙제 ('+ahd.slice(5).replace("-","/")+')')+' · 🪙+10</b><span>공부한 단원 '+ahu+'개'+(ahm?' · 틀린 단어 '+ahm+'개':'')+' · 약 10분</span></div></button>'}
   h+=weekDots();
   var nm=missOf(S.lv).length;
   if(nm)h+='<button class="unit" id="rv"><div class="e">💪</div><div><b>약점 복습</b><span>틀린 단어 '+nm+'개 · 다시 연습해요</span></div></button>';
@@ -1768,7 +1779,7 @@ function home(){
   h+=pathHtml();h+=badgesHtml();
   app.innerHTML=h+nav("home");bindNav();
   app.querySelectorAll(".node").forEach(function(b){b.onclick=function(){if(b.dataset.gr){if(b.classList.contains("lock"))return toast("🔒 앞 단원을 먼저 끝내요");var gp=b.dataset.gr.split("|");return gramDay(+gp[1],gp[0])}if(b.dataset.ex){if(b.classList.contains("lock"))return toast("🔒 앞의 5단원을 끝내면 시험이 열려요");return startExam(b.dataset.ex)}if(b.classList.contains("lock"))return toast("🔒 앞 단원을 먼저 끝내요");start(+b.dataset.u)}});
-  var r=$("rv");if(r)r.onclick=review;
+  var r=$("rv");if(r)r.onclick=review;var ah=$("ahw");if(ah)ah.onclick=function(){startAutoHw(autoHwDay())};
   var spd=$("spd");if(spd)spd.onclick=speedGame;
   var rdp=$("rdp");if(rdp)rdp.onclick=readMenu;
   var grp=$("grp");if(grp)grp.onclick=gramMenu;
@@ -2072,7 +2083,7 @@ function savePdf(name,btn){
     return chain.then(function(){
       document.body.classList.remove("pdfmode");
       var ab=pdf.output("arraybuffer");
-      return (DLP||Promise.resolve(null)).then(function(dl){if(!dl)throw {code:"unavailable"};return dl.save({filename:name,data:ab})});
+      return (DLP||Promise.resolve(null)).then(function(dl){if(!dl){pdf.save(name);return}return dl.save({filename:name,data:ab})});
     });
   }).then(function(){toast("✅ PDF를 저장했어요")},function(e){
     document.body.classList.remove("pdfmode");var k=e&&e.code;
@@ -2122,6 +2133,147 @@ function learnedGramQ(t){var r=GRNG[t];if(!r)return null;var ks=Object.keys(S.gd
 var WTM=null;function wTier(w){if(!WTM){WTM={};UNITS.forEach(function(u){u.w.forEach(function(x){if(!WTM[x[0]])WTM[x[0]]={}; WTM[x[0]][u.t]=1})})}return WTM[w]||{}}
 function missOf(t){return Object.keys(S.miss||{}).filter(function(k){return wTier(k)[t]})}
 function dayFocus(){var k=DAYS[new Date().getDay()].k;if(k==="gram"&&!tierGram(S.lv).length)k="talk";return ["read","write","talk","vocab","review"].indexOf(k)>=0?k:null}
+var STORY={
+"가족":["N|Mina has a big family.|미나는 대가족이에요.","M|This is my mom and my dad.|이분들은 우리 엄마랑 아빠야.","J|Who is the baby?|아기는 누구야?","M|That is my baby brother. Grandma and grandpa love him!|내 남동생이야. 할머니랑 할아버지가 정말 좋아하셔!","T|What a happy family!|정말 행복한 가족이네!"],
+"학교":["N|It is the first day of school.|오늘은 개학 첫날이에요.","J|Oh no! My bag is empty!|이런! 내 가방이 비었어!","M|Here is a book and a pencil. You can use them.|여기 책이랑 연필이야. 써도 돼.","J|Thank you! You are a good friend.|고마워! 넌 좋은 친구야.","T|The teacher is coming. Sit at your desk!|선생님 오신다. 책상에 앉아!"],
+"색깔":["N|Tobi is painting a picture.|토비가 그림을 그리고 있어요.","T|The sky is blue and the grass is green.|하늘은 파랗고 풀은 초록색이야.","M|Let's make the sun yellow!|해는 노란색으로 하자!","J|Coco is black and white.|코코는 까만색이랑 하얀색이야.","C|Woof! And my ball is red!|멍! 그리고 내 공은 빨간색이야!"],
+"음식":["N|Mina and Jun are hungry.|미나와 준이는 배가 고파요.","J|I want pizza and cake!|피자랑 케이크 먹고 싶어!","M|No, Jun. Let's eat rice and an egg first.|안 돼, 준아. 밥이랑 달걀 먼저 먹자.","T|And drink some milk, too.|그리고 우유도 마셔.","J|Okay. Then bread for dessert?|알았어. 그럼 후식으로 빵?"],
+"날씨":["N|What's the weather like today?|오늘 날씨는 어때요?","M|It is sunny and hot. Let's go swimming!|해가 쨍쨍하고 더워. 수영하러 가자!","J|Look! It is cloudy now.|봐! 이제 구름이 꼈어.","T|Now it is rainy and windy. Go inside!|이제 비가 오고 바람이 불어. 안으로 들어가!","M|I want a snowy day. I love snow!|눈 오는 날이 좋은데. 나는 눈이 정말 좋아!"],
+"기분":["N|Jun looks sad today.|오늘 준이가 슬퍼 보여요.","M|Are you angry, Jun?|준아, 화났어?","J|No, I am just tired and hungry.|아니, 그냥 피곤하고 배고파.","T|Here is a sandwich for you.|여기 샌드위치 줄게.","J|Thank you, Tobi! Now I am happy. But I am sleepy!|고마워 토비! 이제 행복해. 그런데 졸려!"],
+"시간":["N|Tobi looks at the clock.|토비가 시계를 봐요.","T|Hurry! The movie starts in one hour.|서둘러! 영화가 한 시간 후에 시작해.","J|Wait a minute! Where are my shoes?|잠깐만! 내 신발 어디 있지?","M|You were late yesterday, too!|너 어제도 늦었잖아!","J|Sorry. Tomorrow I will be fast. But today, let's run!|미안. 내일은 빨리 할게. 하지만 오늘은 뛰자!"],
+"옷":["N|Mina is getting ready for a party.|미나가 파티 갈 준비를 해요.","M|I will wear my pink dress and a hat.|분홍 원피스랑 모자를 쓸 거야.","J|I will wear a shirt and blue pants.|나는 셔츠랑 파란 바지를 입을 거야.","T|Jun, your socks are different colors!|준아, 양말 색깔이 달라!","J|Oops! And these are not my shoes!|앗! 그리고 이건 내 신발도 아니네!"],
+"집":["N|Coco is lost in the house.|코코가 집 안에서 없어졌어요.","M|Is Coco in my room?|코코가 내 방에 있니?","J|No. Not under the bed. Not behind the door.|아니. 침대 밑에도 없고 문 뒤에도 없어.","T|Look out the window! No...|창밖을 봐! 아니네...","M|I hear a noise in the kitchen. Coco is eating!|부엌에서 소리가 나. 코코가 먹고 있어!"],
+"동물원":["N|The friends go to the zoo.|친구들이 동물원에 가요.","J|The giraffe is so tall!|기린은 정말 키가 커!","M|The panda is eating bamboo. The penguin is swimming.|판다는 대나무를 먹고 있어. 펭귄은 수영하고 있고.","T|Look! The kangaroo can jump high.|봐! 캥거루는 높이 뛸 수 있어.","C|Woof! The hippo is big, and the camel is funny!|멍! 하마는 크고, 낙타는 웃겨!"],
+"스포츠":["N|Jun loves sports.|준이는 운동을 좋아해요.","J|I play soccer on Monday and baseball on Friday.|나는 월요일엔 축구, 금요일엔 야구를 해.","M|I like basketball and tennis.|나는 농구랑 테니스가 좋아.","T|Let's make a team and play soccer!|팀을 만들어서 축구하자!","J|Goal! We win!|골! 우리가 이겼다!"],
+"우리 동네":["N|Mina and Tobi walk down the street.|미나와 토비가 길을 걸어요.","M|This is my school, and that is a store.|여기가 우리 학교고, 저건 가게야.","T|I smell bread! Is it a bakery?|빵 냄새가 나! 빵집이야?","M|Yes! Let's buy some bread and cross the bridge.|응! 빵 사서 다리 건너가자.","T|Look, a police officer! He is helping a child.|봐, 경찰관이야! 아이를 도와주고 있어."],
+"감각":["N|Tobi wants to learn about the five senses.|토비가 다섯 가지 감각을 배우고 싶어 해요.","M|I see with my eyes and hear with my ears.|나는 눈으로 보고 귀로 들어.","J|I smell with my nose and taste with my tongue.|나는 코로 냄새 맡고 혀로 맛을 봐.","T|And I touch with my hands!|그리고 나는 손으로 만져!","M|Right! How do you feel, Tobi? |맞아! 토비, 기분이 어때?","T|I feel great!|기분 최고야!"],
+"음악":["N|The friends start a band.|친구들이 밴드를 만들어요.","M|I play the piano.|나는 피아노를 쳐.","J|I play the guitar, and Tobi plays the trumpet.|나는 기타를 치고 토비는 트럼펫을 불어.","C|Woof woof! I can sing!|멍멍! 나는 노래할 수 있어!","T|Everyone, listen to our music!|여러분, 우리 음악을 들어 주세요!"],
+"집안일":["N|Mom is busy. The kids help her.|엄마가 바빠요. 아이들이 엄마를 도와요.","M|I will wash the dishes.|나는 설거지를 할게.","J|I will clean the floor.|나는 바닥을 청소할게.","T|I will take out the trash.|나는 쓰레기를 버릴게.","O|Thank you for your help! You are the best!|도와줘서 고마워! 너희가 최고야!"],
+"캠핑":["N|The family goes camping in the forest.|가족이 숲으로 캠핑을 가요.","D|Let's put up the tent near the lake.|호수 근처에 텐트를 치자.","J|Can we swim in the river?|강에서 수영해도 돼요?","M|Look at the map. The river is far.|지도를 봐. 강은 멀어.","T|At night, we can sit by the fire and look at the stars.|밤에는 모닥불 옆에 앉아 별을 볼 수 있어."],
+"나의 하루":["N|This is Mina's day.|미나의 하루예요.","M|In the morning, I take a shower and brush my teeth.|아침에 샤워하고 이를 닦아.","M|At noon, I eat lunch with Jun.|정오에 준이랑 점심을 먹어.","M|In the evening, I eat dinner with my family.|저녁에는 가족과 저녁을 먹어.","M|Bedtime is at nine. Good night!|잠잘 시간은 9시야. 잘 자!"],
+"놀이공원":["N|The friends go to the amusement park.|친구들이 놀이공원에 가요.","J|Let's ride the rollercoaster!|롤러코스터 타자!","M|I like the carousel better.|나는 회전목마가 더 좋아.","T|Look! A clown is doing magic!|봐! 광대가 마술을 하고 있어!","J|Ahh! A ghost! ... Oh, it's Tobi. You win the prize for the best scare!|아악! 유령이다! ... 아, 토비구나. 최고로 무서운 상은 네 거야!"],
+"반대말":["N|Coco and Tobi have a race.|코코와 토비가 달리기 시합을 해요.","C|I am fast! Tobi is slow!|나는 빨라! 토비는 느려!","T|My legs are short. Your legs are long.|내 다리는 짧아. 네 다리는 길어.","M|Tobi, your bag is heavy. Take it off!|토비, 네 가방이 무거워. 벗어!","T|Now I am light! Zoom!|이제 가벼워! 슝!"],
+"친구와 놀기":["N|It is a rainy day. The friends play inside.|비 오는 날이에요. 친구들이 안에서 놀아요.","J|Let's play hide and seek! Hide, everyone!|숨바꼭질하자! 다들 숨어!","M|Then let's do a puzzle and share snacks.|그다음엔 퍼즐 하고 간식 나눠 먹자.","C|Woof! Let's chase the ball!|멍! 공 쫓아가기 하자!","T|It's okay to win or lose. Playing together is fun!|이겨도 져도 괜찮아. 같이 노는 게 재밌어!"],
+"채소":["N|Mina and Grandma have a garden.|미나와 할머니는 텃밭이 있어요.","M|We grow carrots, potatoes, and tomatoes.|우리는 당근, 감자, 토마토를 길러요.","J|I don't like onions. They make me cry!|나는 양파가 싫어. 눈물 나게 해!","T|Look at this big pumpkin!|이 큰 호박 좀 봐!","M|Let's make a salad with cucumbers!|오이로 샐러드 만들자!"],
+"방 안 물건":["N|Mina cleans her room.|미나가 방을 청소해요.","M|Put the books on the shelf.|책은 선반 위에 놔.","J|Where is the lamp? Oh, it's on the table.|스탠드 어디 있지? 아, 탁자 위에 있네.","C|Woof! I'm sleeping on the sofa with a pillow.|멍! 나는 베개 베고 소파에서 자는 중이야.","T|Look in the mirror. The room is clean now!|거울을 봐. 이제 방이 깨끗해!"],
+"날짜와 달력":["N|Mina looks at the calendar.|미나가 달력을 봐요.","M|Next week is Jun's birthday!|다음 주가 준이 생일이야!","T|What month is it? It's May.|지금 몇 월이지? 5월이야.","M|The party is on the weekend.|파티는 주말에 해.","J|Hooray! This is the best day of the year!|만세! 올해 최고의 날이야!"],
+"몸 2":["N|Jun falls down in the park.|준이가 공원에서 넘어졌어요.","J|Ouch! My knee hurts!|아야! 무릎이 아파!","M|Can you move your arm and your finger?|팔이랑 손가락 움직일 수 있어?","J|Yes. But my shoulder and neck hurt a little.|응. 그런데 어깨랑 목이 조금 아파.","T|Let's go home. And be careful of your tooth when you eat!|집에 가자. 그리고 먹을 때 이 조심해!"],
+"하늘과 날씨":["N|It is winter. Snow is falling.|겨울이에요. 눈이 내려요.","J|Let's make a snowman!|눈사람 만들자!","M|Be careful! The ice is slippery.|조심해! 얼음이 미끄러워.","T|I hear thunder... and the wind is strong.|천둥소리가 들려... 그리고 바람이 세.","M|Look! After the clouds go away, there's a rainbow!|봐! 구름이 걷히니까 무지개가 떴어!"],
+"하루 생활":["N|It's Saturday morning.|토요일 아침이에요.","M|I eat breakfast and check the weather.|나는 아침을 먹고 날씨를 확인해.","J|I'm going to the library to finish my homework.|나는 숙제를 끝내러 도서관에 갈 거야.","M|The library is my favorite place, too!|도서관은 나도 제일 좋아하는 곳이야!","T|Then let's go together this morning.|그럼 오늘 아침에 같이 가자."],
+"직업":["N|Ms. Kim asks about the children's dreams.|김 선생님이 아이들의 꿈을 물어봐요.","K|What do you want to be?|너희는 커서 뭐가 되고 싶니?","M|I want to be a doctor or a nurse. I want to help sick people.|의사나 간호사가 되고 싶어요. 아픈 사람들을 돕고 싶어요.","J|I want to be a pilot! Or maybe a chef!|저는 조종사요! 아니면 요리사요!","T|I want to be a singer... or a farmer robot!|나는 가수... 아니면 농부 로봇!"],
+"장소":["N|Tobi gets lost in the city.|토비가 도시에서 길을 잃었어요.","T|Where am I? Is this a bank or a hospital?|여기가 어디지? 은행이야, 병원이야?","M|Tobi! We are at the station. Come here!|토비! 우리 역에 있어. 이리 와!","T|Can we go to the museum and the park after?|이따가 박물관이랑 공원에 갈 수 있어?","J|Sure! But first, let's buy fruit at the market.|물론! 그 전에 시장에서 과일 먼저 사자."],
+"취미":["N|The friends talk about their hobbies.|친구들이 취미에 대해 이야기해요.","M|I like to draw and dance.|나는 그림 그리기랑 춤추기를 좋아해.","J|I like to swim in summer and hike in autumn.|나는 여름엔 수영, 가을엔 등산을 좋아해.","T|I like to cook. I made cookies!|나는 요리를 좋아해. 쿠키를 만들었어!","C|And I like to sing! Woooof!|그리고 나는 노래하는 걸 좋아해! 멍~!"],
+"교통":["N|The family is going to Jeju Island.|가족이 제주도에 가요.","J|Do we take a ship or an airplane?|배를 타요, 비행기를 타요?","D|An airplane! But first we take the subway and a bus.|비행기! 그런데 먼저 지하철이랑 버스를 타야 해.","M|Can we take a taxi? Our bags are heavy.|택시 타면 안 돼요? 가방이 무거워요.","T|In Jeju, let's ride a bicycle by the sea!|제주에서는 바닷가에서 자전거 타자!"],
+"계절":["N|Ms. Kim asks, 'What's your favorite season?'|김 선생님이 '가장 좋아하는 계절이 뭐니?'라고 물어요.","M|I love spring. The flowers are beautiful.|저는 봄이 좋아요. 꽃이 예뻐요.","J|Summer! Because summer vacation is the best!|여름이요! 여름 방학이 최고니까요!","T|I like autumn. The leaves are red and yellow.|나는 가을이 좋아. 나뭇잎이 빨갛고 노래.","C|Winter! I love to play in the snow!|겨울! 눈에서 노는 게 좋아!"],
+"쇼핑":["N|Jun wants to buy new shoes.|준이가 새 신발을 사고 싶어 해요.","J|How much is this? What's the price?|이거 얼마예요? 가격이 얼마예요?","N|The shoes are expensive. Jun doesn't have enough money.|신발이 비싸요. 준이는 돈이 부족해요.","M|Look! These are cheap, and they are cool.|봐! 이건 싸고 멋져.","J|Great! I'll buy them. The store sells nice things!|좋아! 이걸 살게. 이 가게는 좋은 걸 파네!"],
+"길 찾기":["N|A tourist asks Mina for directions.|관광객이 미나에게 길을 물어요.","N|'Excuse me. Where is the museum?'|'실례합니다. 박물관이 어디예요?'","M|Go straight and turn left at the corner.|쭉 가다가 모퉁이에서 왼쪽으로 도세요.","M|Then cross the street. It's on your right.|그다음 길을 건너세요. 오른쪽에 있어요.","N|'Thank you so much!'|'정말 고마워요!'"],
+"식당":["N|The family goes to a restaurant.|가족이 식당에 가요.","D|Can we see the menu, please?|메뉴판 좀 볼 수 있을까요?","N|The waiter comes. 'Are you ready to order?'|종업원이 와요. '주문하시겠어요?'","J|I'd like the tomato soup, please.|토마토 수프 주세요.","M|This is delicious! ... Dad, can you pay the bill?|정말 맛있어! ... 아빠, 계산해 주실래요?"],
+"우주":["N|Mina looks through a telescope.|미나가 망원경으로 하늘을 봐요.","M|Wow! I can see a comet!|와! 혜성이 보여!","T|I want to be an astronaut and travel in space.|나는 우주비행사가 돼서 우주를 여행하고 싶어.","J|Do aliens live on other planets?|외계인은 다른 행성에 살까?","M|Maybe! But the Earth is our only home.|어쩌면! 하지만 지구는 우리의 유일한 집이야."],
+"아플 때":["N|Jun is sick today.|준이가 오늘 아파요.","J|I have a fever and a headache.|열이 나고 머리가 아파.","M|You have a cough, too. Is it a cold?|기침도 하네. 감기야?","T|Drink warm water and get some rest.|따뜻한 물 마시고 좀 쉬어.","J|And tomorrow I have to see the dentist. Oh no!|그리고 내일은 치과에 가야 해. 안 돼!"],
+"성격":["N|The class talks about their personalities.|반 친구들이 성격에 대해 이야기해요.","M|Jun is funny and brave. He is not shy at all.|준이는 웃기고 용감해. 전혀 수줍어하지 않아.","J|Mina is smart and honest.|미나는 똑똑하고 정직해.","T|And Coco is a little lazy.|그리고 코코는 조금 게을러.","C|I'm not lazy. I'm just sleepy!|나 게으른 거 아니야. 그냥 졸린 거야!"],
+"디지털":["N|Tobi has a problem with the computer.|토비가 컴퓨터에 문제가 생겼어요.","T|I can't check my email. I forgot my password!|이메일을 확인할 수가 없어. 비밀번호를 잊어버렸어!","J|Let's make a new one. Use numbers and letters.|새로 만들자. 숫자랑 글자를 섞어.","M|And don't play online games too long.|그리고 온라인 게임은 너무 오래 하지 마.","T|Okay. I will watch one video and stop.|알겠어. 영상 하나만 보고 그만할게."],
+"교통 안전":["N|Ms. Kim teaches traffic safety.|김 선생님이 교통안전을 가르쳐요.","K|Wait for the green signal at the crosswalk.|횡단보도에서는 초록불을 기다려요.","K|Always be careful of cars.|항상 차를 조심해요.","J|And wear a helmet when you ride a bike!|자전거 탈 때는 헬멧을 써요!","T|Safe kids are happy kids!|안전한 어린이가 행복한 어린이!"],
+"요리":["N|Mina and Tobi make pancakes.|미나와 토비가 팬케이크를 만들어요.","M|Let's follow the recipe. First, mix the flour and milk.|레시피대로 하자. 먼저 밀가루와 우유를 섞어.","T|Then I fry them in a pan.|그다음 팬에 부칠게.","J|Can I cut the strawberries?|내가 딸기 잘라도 돼?","M|Next time, let's bake cookies and boil some eggs!|다음엔 쿠키를 굽고 달걀도 삶자!"],
+"지구 지키기":["N|The class goes to the beach to pick up garbage.|반 친구들이 쓰레기를 주우러 해변에 가요.","J|There are so many plastic bottles!|플라스틱 병이 정말 많아!","M|Let's reuse paper and bring our own bottle.|종이를 다시 쓰고 우리 병을 가지고 다니자.","T|Nature is our home. Let's protect it!|자연은 우리의 집이야. 지키자!","K|Great job, everyone!|모두 정말 잘했어요!"],
+"동물의 생활":["N|The friends watch a nature show.|친구들이 자연 다큐멘터리를 봐요.","M|Look! The chicks hatch from their eggs.|봐! 병아리가 알에서 깨어나.","J|The eagle has big wings and sharp claws.|독수리는 큰 날개와 날카로운 발톱이 있어.","T|It can hunt from the sky!|하늘에서 사냥할 수 있어!","C|And look at the peacock's tail feathers! So pretty!|그리고 공작의 꼬리 깃털을 봐! 정말 예뻐!"],
+"학교 행사":["N|There is a school festival next week.|다음 주에 학교 축제가 있어요.","M|I'm in the speech contest!|나는 말하기 대회에 나가!","J|My club is playing in the concert.|우리 동아리는 음악회에서 공연해.","T|Everyone must wear a school uniform.|모두 교복을 입어야 해.","K|And next month is graduation. Time flies!|그리고 다음 달은 졸업식이에요. 시간 정말 빠르네요!"],
+"세계 여러 나라":["N|Mina's class learns about other countries.|미나네 반이 다른 나라들을 배워요.","M|This flag is from France. The Eiffel Tower is famous!|이 국기는 프랑스 거야. 에펠탑이 유명해!","J|People in Brazil speak Portuguese. What a cool language!|브라질 사람들은 포르투갈어를 써. 멋진 언어야!","T|Which country do you want to visit?|어느 나라에 가 보고 싶어?","M|I want to visit every country in the world!|나는 세계의 모든 나라에 가 보고 싶어!"],
+"마음 표현":["N|Today is the school talent show.|오늘은 학교 장기자랑 날이에요.","J|I'm so nervous. I'm worried about my song.|너무 떨려. 노래가 걱정돼.","M|Don't worry! You will be great. I'm so excited!|걱정 마! 잘할 거야. 나 너무 신나!","N|Jun sings very well. Everyone is surprised!|준이는 노래를 정말 잘해요. 모두 깜짝 놀라요!","M|I'm so proud of you, Jun!|준아, 정말 자랑스러워!"],
+"발명과 기계":["N|Tobi visits an inventor's lab.|토비가 발명가의 연구실에 가요.","T|What is this machine?|이 기계는 뭐예요?","N|'It's a small car. It has an engine and a battery.'|'작은 자동차란다. 엔진과 배터리가 있지.'","J|What does the magnet do?|자석은 무슨 일을 해요?","N|'It moves the car. And this bulb turns on at night!'|'차를 움직여. 그리고 이 전구는 밤에 켜진단다!'"],
+"얼마나 자주":["N|Ms. Kim asks about the children's habits.|김 선생님이 아이들의 습관을 물어봐요.","M|I always get up early. I usually read a book.|저는 항상 일찍 일어나요. 보통 책을 읽어요.","J|I sometimes get up late...|저는 가끔 늦게 일어나요...","T|I never sleep. I'm a robot!|나는 절대 안 자. 로봇이니까!","K|Haha! Good habits make a good day.|하하! 좋은 습관이 좋은 하루를 만들어요."],
+"연락하기":["N|Mina's friend moved to Canada.|미나의 친구가 캐나다로 이사 갔어요.","M|I miss her. I'll send her a letter.|보고 싶어. 편지를 보내야지.","J|A letter is slow. Why don't you send a message on your phone?|편지는 느려. 휴대폰으로 메시지 보내는 건 어때?","T|Or call her tonight!|아니면 오늘 밤에 전화해!","N|The next day, Mina gets a reply. 'I miss you, too!'|다음 날 미나가 답장을 받아요. '나도 보고 싶어!'"],
+"여름 방학":["N|It's summer vacation. The family takes a trip to an island.|여름 방학이에요. 가족이 섬으로 여행을 가요.","M|Let's go to the beach! Where is my swimsuit?|해변에 가자! 내 수영복 어디 있지?","O|Don't forget sunscreen and your sunglasses.|선크림이랑 선글라스 잊지 마.","J|The water is so blue!|물이 정말 파래!","T|This is the best trip ever!|역대 최고의 여행이야!"],
+"규칙과 예절":["N|The friends are at the library.|친구들이 도서관에 있어요.","M|Please be quiet in the library.|도서관에서는 조용히 해야 해.","J|Oops, sorry. It's rude to talk loudly.|앗, 미안. 크게 떠드는 건 무례한 거지.","T|And let's wait in line to borrow books.|그리고 책 빌릴 때는 줄 서서 기다리자.","M|Good! Let's promise to be polite.|좋아! 예의 바르게 하기로 약속하자."]
+};
+
+Object.assign(STORY,{
+"환경":["N|Mina's class is talking about the environment.|미나네 반이 환경에 대해 이야기하고 있어요.","K|What can we do to protect our planet?|지구를 지키기 위해 우리가 무엇을 할 수 있을까요?","M|We can recycle cans and bottles.|캔과 병을 재활용할 수 있어요.","J|We can save energy by turning off the lights.|불을 꺼서 에너지를 아낄 수 있어요.","T|Air pollution is a big problem in big cities.|대기 오염은 대도시의 큰 문제야.","K|Small actions today make a better future.|오늘의 작은 행동이 더 나은 미래를 만들어요."],
+"생각과 경험":["N|Jun just came back from a trip to Vietnam.|준이가 베트남 여행에서 막 돌아왔어요.","J|It was the best experience of my life!|내 인생 최고의 경험이었어!","M|Why did you decide to travel there?|왜 거기로 여행 가기로 했어?","J|I wanted to learn about a different culture.|다른 문화에 대해 배우고 싶었어.","M|In my opinion, traveling is more useful than reading books.|내 생각에는 여행이 책 읽는 것보다 더 유용한 것 같아.","J|Both are useful, I think!|둘 다 유용한 것 같아!"],
+"건강":["N|Jun looks tired every morning.|준이는 매일 아침 피곤해 보여요.","M|How many hours do you sleep?|너 몇 시간 자?","J|About five. I have a lot of stress from exams.|다섯 시간쯤. 시험 때문에 스트레스가 많아.","T|You need a healthy habit. Exercise for 30 minutes a day.|건강한 습관이 필요해. 하루 30분 운동해.","M|And sleep more. Sleep is better than medicine!|그리고 더 자. 잠이 약보다 나아!"],
+"기술":["N|Tobi tells the class about its history.|토비가 반 친구들에게 자기 역사를 이야기해요.","T|Scientists invented me ten years ago.|과학자들이 10년 전에 나를 발명했어.","T|They used new technology to develop my brain.|새로운 기술을 써서 내 두뇌를 개발했지.","M|And now you can communicate with people on the internet!|그리고 이제 인터넷으로 사람들과 소통할 수 있잖아!","J|Robots like you are very popular these days.|요즘 너 같은 로봇이 정말 인기가 많아."],
+"학교생활":["N|Final exams are coming soon.|기말고사가 곧 다가와요.","J|Math is my worst subject. I want to improve my grade.|수학이 제일 못하는 과목이야. 성적을 올리고 싶어.","M|Let's make a study schedule together.|같이 공부 계획을 짜자.","J|Good idea! Can you help me prepare for the exam?|좋은 생각이야! 시험 준비하는 것 좀 도와줄래?","M|Of course. That's what classmates are for!|물론이지. 반 친구 좋다는 게 그런 거지!"],
+"사회":["N|On Saturday, Mina volunteers at a community center.|토요일에 미나는 지역 센터에서 봉사해요.","M|I help elderly people use smartphones.|나는 어르신들이 스마트폰 쓰는 걸 도와드려.","J|That's great. You show respect to older people.|멋지다. 어른들께 존경을 표하는 거네.","M|Everyone in society should support each other.|사회의 모든 사람이 서로 도와야 해.","T|Being responsible makes the world better!|책임감 있는 행동이 세상을 더 좋게 만들어!"],
+"여행":["N|The family is at the airport.|가족이 공항에 있어요.","D|Do you have your passport and ticket?|여권이랑 표 챙겼니?","J|Yes! But my luggage is too heavy.|네! 그런데 제 짐이 너무 무거워요.","M|Our destination is Paris. I can't wait!|우리 목적지는 파리야. 너무 기대돼!","T|There will be many tourists. Let's have a great adventure!|관광객이 많을 거야. 멋진 모험을 하자!"],
+"과학":["N|Mina and Jun are in the laboratory.|미나와 준이가 실험실에 있어요.","M|Today's experiment is about gravity.|오늘 실험은 중력에 관한 거야.","J|Newton discovered gravity when an apple fell, right?|뉴턴은 사과가 떨어질 때 중력을 발견했지?","M|That's the famous story. His theory explains why planets move around the sun.|그게 유명한 이야기지. 그의 이론은 행성이 태양 주위를 도는 이유를 설명해.","T|Let's drop two balls and see which one lands first!|공 두 개를 떨어뜨려서 어느 게 먼저 떨어지는지 보자!"],
+"문화":["N|It is Chuseok, a Korean tradition.|추석이에요. 한국의 전통이죠.","M|We celebrate the harvest with our family.|우리는 가족과 함께 수확을 축하해.","T|What is a special custom on Chuseok?|추석의 특별한 풍습은 뭐야?","J|We make songpyeon and visit our ancestors' graves.|송편을 만들고 조상님 산소에 가.","M|It's an ancient festival and an important part of our heritage.|아주 오래된 명절이고 우리 문화유산의 중요한 부분이야."],
+"진로":["N|Ms. Kim talks with Jun about his career.|김 선생님이 준이와 진로에 대해 이야기해요.","K|What is your dream, Jun?|준아, 네 꿈은 뭐니?","J|I want to be a game designer. I have a passion for games.|게임 디자이너가 되고 싶어요. 게임에 열정이 있어요.","K|Then you need skills like coding and drawing. Make a plan.|그럼 코딩이랑 그림 같은 기술이 필요해. 계획을 세워 보렴.","J|Someday I'll have an interview at a big game company!|언젠가 큰 게임 회사에서 면접을 볼 거예요!"],
+"미디어":["N|Mina reads strange news on her smartphone.|미나가 스마트폰에서 이상한 뉴스를 읽어요.","M|This post says chocolate makes you smarter!|이 게시물에 초콜릿을 먹으면 똑똑해진대!","J|Hmm, it might be fake news. What's the source?|음, 가짜 뉴스일 수도 있어. 출처가 어디야?","M|It's from a chocolate company. They want to advertise!|초콜릿 회사야. 광고하려는 거구나!","T|Always check the source before you believe it.|믿기 전에 항상 출처를 확인해."],
+"관계":["N|Mina and Jun had a conflict yesterday.|미나와 준이는 어제 다퉜어요.","J|I said something mean. Now Mina won't talk to me.|내가 못된 말을 했어. 이제 미나가 나랑 말을 안 해.","T|You should apologize to her.|미나한테 사과해야 해.","J|I'm sorry, Mina. Can you forgive me?|미나야, 미안해. 용서해 줄래?","M|Okay. Without you, I felt lonely. Our friendship is built on trust.|알았어. 네가 없으니까 외로웠어. 우리 우정은 믿음으로 만들어진 거야."],
+"자연재해":["N|The class watches the news about a disaster.|반 친구들이 재난에 대한 뉴스를 봐요.","J|A big earthquake hit the city. Many buildings fell.|큰 지진이 도시를 덮쳤어. 건물이 많이 무너졌어.","M|Last year, there was a terrible flood after a storm.|작년에는 폭풍이 지나간 후 끔찍한 홍수가 있었어.","T|A volcano can also cause serious damage.|화산도 심각한 피해를 일으킬 수 있어.","K|That's why we practice safety drills at school.|그래서 학교에서 안전 훈련을 하는 거예요."],
+"용돈 관리":["N|Jun gets his monthly allowance.|준이가 한 달 용돈을 받아요.","J|Yay! I'm going to spend it all on games!|야호! 전부 게임에 쓸 거야!","M|Don't waste your money. Try to save some.|돈 낭비하지 마. 조금은 저축해 봐.","T|And keep the receipt when you buy something.|그리고 뭘 살 때는 영수증을 챙겨.","J|Okay... Last month I had to borrow money from you. Not again!|알았어... 지난달엔 너한테 돈을 빌려야 했지. 다시는 안 그럴래!"],
+"역사":["N|The class visits an old palace.|반 친구들이 오래된 궁궐을 방문해요.","K|This palace has a long history.|이 궁궐은 오랜 역사를 가지고 있어요.","M|Was it damaged during the war?|전쟁 때 피해를 입었나요?","K|Yes, but people rebuilt it in a time of peace.|네, 하지만 평화로운 시기에 사람들이 다시 지었어요.","J|King Sejong is my hero. Hangeul was a great invention!|세종대왕님이 제 영웅이에요. 한글은 위대한 발명이었어요!"],
+"스포츠 정신":["N|Jun's soccer team lost the final game.|준이네 축구팀이 결승전에서 졌어요.","J|The referee made a bad call! That's not fair!|심판이 판정을 잘못했어! 불공평해!","N|The coach calls the team together.|코치님이 팀을 불러 모아요.","N|'The final score doesn't matter. You followed the rules and played as a team.'|'최종 점수는 중요하지 않아. 너희는 규칙을 지켰고 팀으로 뛰었어.'","J|You're right. Let's practice harder. Next time, victory is ours!|맞아요. 더 열심히 연습해요. 다음엔 승리는 우리 거예요!"],
+"건강한 식생활":["N|Mina is planning a healthy diet.|미나가 건강한 식단을 짜고 있어요.","M|I need more vegetables and less sugar.|채소는 더 먹고 설탕은 줄여야 해.","T|Don't forget protein. Eggs and fish are good.|단백질도 잊지 마. 달걀과 생선이 좋아.","J|What about vitamins?|비타민은?","M|Fruit has lots of vitamins. A balanced meal is the key!|과일에 비타민이 많아. 균형 잡힌 식사가 핵심이야!"],
+"도시 생활":["N|Jun's family moved to an apartment in Seoul.|준이네 가족이 서울의 아파트로 이사했어요.","J|The subway is always crowded, and there's a lot of noise.|지하철은 항상 붐비고 소음도 많아.","M|But city life is convenient. There are stores everywhere.|그래도 도시 생활은 편리해. 가게가 어디에나 있잖아.","J|The rent is expensive, though.|그래도 월세가 비싸.","T|Say hello to your new neighbor!|새 이웃에게 인사해!"],
+"예술":["N|Mina goes to a gallery with her art club.|미나가 미술 동아리와 미술관에 가요.","M|This artist used only blue paint. How creative!|이 화가는 파란 물감만 썼어. 정말 창의적이야!","J|Look at this sculpture. It's made of old bottles.|이 조각품 봐. 헌 병으로 만들었어.","T|Next month, our club will exhibit our paintings here!|다음 달에 우리 동아리가 여기서 그림을 전시할 거야!","M|I'm so excited. I have to finish my work!|너무 신나. 작품을 끝내야겠어!"],
+"나눔과 봉사":["N|The students want to help others this winter.|학생들이 이번 겨울에 다른 사람들을 돕고 싶어 해요.","J|Let's raise money for the animal shelter.|동물 보호소를 위해 돈을 모으자.","M|We can also donate warm clothes to elderly people.|어르신들께 따뜻한 옷도 기부할 수 있어.","T|There is a charity event at the city hall.|시청에서 자선 행사가 있어.","K|Small acts of kindness can change someone's life.|작은 친절이 누군가의 삶을 바꿀 수 있어요."],
+"마음 건강":["N|Mina made a mistake in the school play.|미나가 학교 연극에서 실수를 했어요.","M|I forgot my lines. I lost all my confidence.|대사를 까먹었어. 자신감이 다 사라졌어.","J|Everyone makes mistakes. Try to stay calm.|누구나 실수해. 침착하려고 해 봐.","T|Take a deep breath and relax. Your mood will get better.|숨을 깊게 쉬고 긴장을 풀어. 기분이 나아질 거야.","M|Thanks. I'll think positive. Next time I'll do better!|고마워. 긍정적으로 생각할게. 다음엔 더 잘할 거야!"],
+"인터넷 예절":["N|Jun wants to upload a photo of his friends.|준이가 친구들 사진을 올리고 싶어 해요.","M|Wait! Did you ask them first? It's personal information.|잠깐! 먼저 물어봤어? 그건 개인 정보야.","J|You're right. And I saw a rude comment on my post.|맞아. 그리고 내 게시물에 무례한 댓글이 달렸어.","T|Don't reply to it. Just report it.|답하지 마. 그냥 신고해.","M|Also, never download strange files. A virus can steal your account!|그리고 이상한 파일은 절대 다운로드하지 마. 바이러스가 계정을 훔칠 수 있어!"],
+"일의 세계":["N|Mina's mom is a manager at a big company.|미나의 엄마는 큰 회사의 관리자예요.","M|Mom, how do you hire new employees?|엄마, 새 직원은 어떻게 뽑아요?","O|We look for people who work hard and learn fast.|열심히 일하고 빨리 배우는 사람을 찾아.","J|What happens if someone wants to quit?|누가 그만두고 싶어 하면 어떻게 돼요?","O|We talk first. A good salary is important, but so is a happy workplace.|먼저 이야기해 보지. 좋은 월급도 중요하지만 즐거운 일터도 중요해."],
+"맛과 음식 문화":["N|Tobi tries Korean food for the first time.|토비가 처음으로 한국 음식을 먹어 봐요.","T|Kimchi is very spicy! And this soup is a little salty.|김치는 정말 매워! 그리고 이 국은 좀 짜.","J|Try this lemon tea. It's sweet and sour.|이 레몬차 마셔 봐. 달고 새콤해.","M|Coffee is too bitter for me.|커피는 나한테 너무 써.","T|What's the main ingredient of bibimbap? I love the flavor!|비빔밥의 주재료가 뭐야? 맛이 정말 좋아!"],
+"물질의 변화":["N|Mina and Jun do a science experiment with ice.|미나와 준이가 얼음으로 과학 실험을 해요.","M|Ice is a solid. When the temperature goes up, it starts to melt.|얼음은 고체야. 온도가 올라가면 녹기 시작해.","J|Then it becomes a liquid, water!|그러면 액체인 물이 되는 거지!","T|If we boil the water, it turns into gas.|물을 끓이면 기체로 변해.","M|And if we put the water in the freezer, it will freeze again!|그리고 물을 냉동실에 넣으면 다시 얼 거야!"],
+"수능 필수 1":["N|Mina's science club is studying climate data.|미나의 과학 동아리가 기후 자료를 연구하고 있어요.","N|They found significant evidence that summers are getting longer.|그들은 여름이 길어지고 있다는 중요한 증거를 발견했어요.","N|Ms. Kim suggested a new approach: looking at the problem from a farmer's perspective.|김 선생님은 새로운 접근법을 제안했어요. 농부의 관점에서 문제를 보는 것이었죠.","N|To maintain good crops, farmers now require more water than before.|좋은 수확을 유지하기 위해, 농부들은 이제 예전보다 더 많은 물을 필요로 해요."],
+"수능 필수 2":["N|Jun noticed a strange phenomenon: people always buy more when music is slow.|준이는 이상한 현상을 발견했어요. 음악이 느릴 때 사람들이 항상 더 많이 산다는 거예요.","N|He decided to analyze the shopping data from his mom's store.|그는 엄마 가게의 쇼핑 데이터를 분석하기로 했어요.","N|The tendency was clear. Slow music seemed to generate calm, relaxed shoppers.|경향은 분명했어요. 느린 음악은 차분하고 여유 있는 손님을 만들어 내는 것 같았어요.","N|As a consequence, his mom changed the playlist. Otherwise, she would have lost money.|그 결과 엄마는 음악 목록을 바꿨어요. 그렇지 않았다면 돈을 잃었을 거예요."],
+"수능 필수 3":["N|In a team project, many students assume that one person will do all the work.|팀 프로젝트에서 많은 학생들은 한 사람이 모든 일을 할 거라고 생각해요.","N|However, every individual should contribute something.|하지만 모든 개인이 무언가를 기여해야 해요.","N|To ensure success, the team needs sufficient time and clear roles.|성공을 확실히 하려면 팀에게는 충분한 시간과 분명한 역할이 필요해요.","N|A good leader can distinguish between busy work and important work.|좋은 리더는 바쁘기만 한 일과 중요한 일을 구별할 수 있어요."],
+"수능 필수 4":["N|In the previous century, few people worried about sleep.|지난 세기에는 수면을 걱정하는 사람이 거의 없었어요.","N|Recent studies reveal that many problems occur when we sleep too little.|최근 연구들은 잠을 너무 적게 잘 때 많은 문제가 생긴다는 것을 밝혀내요.","N|Doctors emphasize that sleep helps the brain regulate emotions.|의사들은 잠이 뇌가 감정을 조절하도록 돕는다고 강조해요.","N|The benefit of eight hours of sleep is greater than one more hour of study.|여덟 시간 수면의 이점은 한 시간 더 공부하는 것보다 커요."],
+"수능 필수 5":["N|Mina found the concept of gravity difficult at first.|미나는 처음에 중력이라는 개념이 어려웠어요.","N|Then her teacher showed a relevant example: a ball falling from a desk.|그러자 선생님이 관련된 예를 보여 주셨어요. 책상에서 떨어지는 공이었죠.","N|The results seemed to indicate something obvious, but the reason was not simple.|결과는 뻔한 것을 보여 주는 것 같았지만, 그 이유는 간단하지 않았어요.","N|Scientists derive big ideas from small observations, and they adapt their theories as they learn.|과학자들은 작은 관찰에서 큰 생각을 끌어내고, 배우면서 이론을 조정해요."],
+"수능 필수 6":["N|Jun was reluctant to learn the guitar because it looked complex.|준이는 기타가 복잡해 보여서 배우기를 꺼렸어요.","N|But he found an efficient way to practice: fifteen minutes every day.|하지만 그는 효율적인 연습 방법을 찾았어요. 매일 15분씩이었죠.","N|Slowly, he began to acquire new skills.|천천히 그는 새로운 기술을 습득하기 시작했어요.","N|Last month he achieved his goal and played at a domestic music contest.|지난달 그는 목표를 이루었고 국내 음악 대회에서 연주했어요."],
+"수능 필수 7":["N|Climate change is a global problem that can affect everyone.|기후 변화는 모든 사람에게 영향을 줄 수 있는 세계적인 문제예요.","N|Rising seas threaten many cities near the coast.|해수면 상승은 해안 근처의 많은 도시들을 위협해요.","N|Energy use continues to increase every year.|에너지 사용은 매년 계속 증가해요.","N|The fundamental solution is to reduce waste in our daily lives.|근본적인 해결책은 일상생활에서 낭비를 줄이는 거예요."],
+"수능 필수 8":["N|In a debate class, Mina had to argue that homework should be banned.|토론 수업에서 미나는 숙제가 금지되어야 한다고 주장해야 했어요.","N|Jun began to criticize her idea, but he could not confirm his numbers.|준이는 그녀의 생각을 비판하기 시작했지만, 자기 수치를 확인할 수 없었어요.","N|He could only estimate how many hours students spend on homework.|그는 학생들이 숙제에 몇 시간을 쓰는지 추정만 할 수 있었어요.","N|The teacher concluded that good arguments need facts, not doubt alone.|선생님은 좋은 주장에는 의심만이 아니라 사실이 필요하다고 결론 내렸어요."],
+"수능 필수 9":["N|Our planet has limited resources, so we must use them carefully.|지구의 자원은 한정되어 있어서 우리는 신중하게 써야 해요.","N|To sustain forests, many towns now participate in tree-planting programs.|숲을 지속시키기 위해 많은 마을이 이제 나무 심기 프로그램에 참여해요.","N|Each forest has a different capacity to store water, and results vary by region.|숲마다 물을 저장하는 능력이 다르고, 결과도 지역에 따라 달라요.","N|Some programs plan to extend their work to schools.|어떤 프로그램들은 활동을 학교까지 확대할 계획이에요."],
+"수능 필수 10":["N|Many people abandon their goals because their plans are not flexible.|많은 사람들이 계획이 유연하지 않아서 목표를 포기해요.","N|An accurate plan is essential, but it should change when life changes.|정확한 계획은 필수적이지만, 삶이 바뀌면 계획도 바뀌어야 해요.","N|For example, when your free time starts to decline, make your goals smaller.|예를 들어 자유 시간이 줄어들기 시작하면 목표를 더 작게 만드세요.","N|Don't let one bad week consume all your energy.|힘든 한 주가 모든 에너지를 다 써 버리게 두지 마세요."],
+"수능 필수 11":["N|Over millions of years, animals evolve to survive in their environment.|수백만 년에 걸쳐 동물들은 환경에서 살아남기 위해 진화해요.","N|A useful trait, such as thick fur, helps a species live in cold places.|두꺼운 털 같은 유용한 특징은 종이 추운 곳에서 살도록 도와요.","N|Young animals inherit these traits from their parents.|어린 동물들은 이런 특징을 부모로부터 물려받아요.","N|Each new generation is slightly better suited to its home.|새로운 세대는 저마다 자기 서식지에 조금 더 잘 맞게 돼요."],
+"수능 필수 12":["N|Jun started a small cookie business at the school festival.|준이는 학교 축제에서 작은 쿠키 사업을 시작했어요.","N|He made a budget and decided to invest his allowance in ingredients.|그는 예산을 짜고 용돈을 재료에 투자하기로 했어요.","N|When demand was high, he raised the price, but his supply ran out quickly.|수요가 많을 때 가격을 올렸지만, 공급이 금방 떨어졌어요.","N|In the end, he made a small profit and learned how the economy works.|결국 그는 적은 이익을 냈고 경제가 어떻게 돌아가는지 배웠어요."],
+"수능 필수 13":["N|Before a big test, many students feel anxiety and cannot recall what they studied.|큰 시험 전에 많은 학생들이 불안을 느끼고 공부한 것을 기억해 내지 못해요.","N|They perceive the test as a danger, not a challenge.|그들은 시험을 도전이 아니라 위험으로 인식해요.","N|Paying attention to small successes can motivate them.|작은 성공에 주의를 기울이면 동기가 생길 수 있어요.","N|Step by step, they become more confident.|한 걸음씩 그들은 더 자신감을 갖게 돼요."],
+"수능 필수 14":["N|In a democracy, every citizen has the right to vote.|민주주의에서는 모든 시민이 투표할 권리가 있어요.","N|The government makes policy, but people can disagree freely.|정부가 정책을 만들지만, 사람들은 자유롭게 반대할 수 있어요.","N|Freedom of speech is important for justice.|표현의 자유는 정의에 중요해요.","N|When young people vote, their voices shape the future of the country.|젊은이들이 투표하면 그들의 목소리가 나라의 미래를 만들어요."],
+"수능 필수 15":["N|Some poems are hard to interpret because their ideas are abstract.|어떤 시는 생각이 추상적이어서 해석하기 어려워요.","N|A word like 'home' can imply many things: safety, family, or memory.|'집' 같은 단어는 안전, 가족, 기억처럼 많은 것을 암시할 수 있어요.","N|When a sentence is ambiguous, the context helps us find the meaning.|문장이 모호할 때는 문맥이 의미를 찾도록 도와줘요.","N|Teachers often use concrete examples to explain difficult ideas.|선생님들은 어려운 생각을 설명하려고 구체적인 예를 자주 사용해요."],
+"수능 필수 16":["N|Two neighboring towns used to compete for tourists.|이웃한 두 마을은 관광객을 두고 경쟁하곤 했어요.","N|Each town tried to isolate the other, and both lost money.|각 마을은 서로를 고립시키려 했고, 둘 다 돈을 잃었어요.","N|Finally, the leaders decided to negotiate and reach a compromise.|마침내 지도자들은 협상해서 타협점을 찾기로 했어요.","N|Now they cooperate on a festival, and the mutual benefit is clear.|이제 그들은 축제를 함께 열고, 서로의 이익이 분명해요."],
+"수능 필수 17":["N|Carbon emissions from cars and factories warm the climate.|자동차와 공장에서 나오는 탄소 배출은 기후를 따뜻하게 해요.","N|As a result, many animals lose their habitat.|그 결과 많은 동물들이 서식지를 잃어요.","N|Some species may become extinct within this century.|어떤 종들은 이번 세기 안에 멸종할지도 몰라요.","N|Using renewable energy is one way to conserve nature.|재생 에너지를 쓰는 것은 자연을 보존하는 한 가지 방법이에요."],
+"수능 필수 18":["N|Artificial intelligence is changing the way we live.|인공지능은 우리가 사는 방식을 바꾸고 있어요.","N|A small digital device can now automate many daily tasks.|이제 작은 디지털 기기 하나가 많은 일상 업무를 자동화할 수 있어요.","N|These machines learn from huge amounts of data.|이런 기계들은 방대한 양의 데이터로부터 배워요.","N|Every innovation brings new jobs, but also new questions.|모든 혁신은 새로운 일자리를 가져오지만, 새로운 질문도 가져와요."],
+"수능 필수 19":["N|Our memory is not a perfect camera.|우리의 기억은 완벽한 카메라가 아니에요.","N|Every emotion we feel can change what we remember.|우리가 느끼는 모든 감정은 우리가 기억하는 것을 바꿀 수 있어요.","N|Scientists call this a cognitive bias.|과학자들은 이것을 인지 편향이라고 불러요.","N|Curiosity and empathy help us see things from other people's eyes.|호기심과 공감은 다른 사람의 눈으로 사물을 보도록 도와줘요."],
+"수능 필수 20":["N|Life in urban and rural areas can be very different.|도시와 시골 지역의 삶은 매우 다를 수 있어요.","N|Cities are diverse, but poverty can hide behind tall buildings.|도시는 다양하지만, 가난은 높은 건물 뒤에 숨어 있을 수 있어요.","N|Good welfare programs try to help families in both places.|좋은 복지 프로그램은 두 곳의 가족 모두를 도우려고 해요.","N|Equality means everyone gets a fair chance, wherever they live.|평등은 어디에 살든 모든 사람이 공정한 기회를 얻는 것을 의미해요."],
+"수능 필수 21":["N|Mina had a hypothesis: plants grow faster with music.|미나에게는 가설이 있었어요. 식물이 음악을 들으면 더 빨리 자란다는 것이었죠.","N|To verify it, she chose a sample of ten plants.|그것을 검증하기 위해 그녀는 식물 열 개를 표본으로 골랐어요.","N|Music was the only variable; light and water stayed the same.|음악만 변수였고, 빛과 물은 똑같이 유지했어요.","N|After four weeks of careful observation, she reached a surprising conclusion.|4주 동안 꼼꼼히 관찰한 후, 그녀는 놀라운 결론에 도달했어요."],
+"수능 필수 22":["N|In a new country, a simple gesture can cause people to misunderstand you.|새로운 나라에서는 간단한 몸짓 하나로도 사람들이 당신을 오해할 수 있어요.","N|A thumbs-up can convey 'good' in Korea but be rude in other places.|엄지척은 한국에서는 '좋아'를 전달하지만 다른 곳에서는 무례할 수 있어요.","N|If people respond strangely, ask them to clarify.|사람들이 이상하게 반응하면, 분명히 말해 달라고 부탁하세요.","N|Good communication is about listening, not just trying to persuade.|좋은 의사소통은 설득하려고만 하는 게 아니라 듣는 거예요."],
+"수능 필수 23":["N|Is it ethical to post a friend's photo without asking?|친구에게 묻지 않고 사진을 올리는 것은 윤리적일까요?","N|Many people think it can violate a person's privacy.|많은 사람들은 그것이 사람의 사생활을 침해할 수 있다고 생각해요.","N|Some schools do not permit students to share photos of others online.|어떤 학교는 학생들이 다른 사람의 사진을 온라인에 공유하는 것을 허락하지 않아요.","N|Rather than punish students, schools should teach their obligation to respect others.|학생들을 처벌하기보다, 학교는 다른 사람을 존중해야 할 의무를 가르쳐야 해요."],
+"수능 필수 24":["N|Fashion trends shift very quickly these days.|요즘 패션 트렌드는 매우 빠르게 바뀌어요.","N|This rapid change can transform how young people spend money.|이 빠른 변화는 젊은이들이 돈을 쓰는 방식을 바꿀 수 있어요.","N|However, there has been a gradual move toward buying used clothes.|하지만 중고 옷을 사는 쪽으로 점진적인 움직임이 있었어요.","N|As a result, clothing waste may decrease in the future.|그 결과 앞으로 옷 쓰레기가 줄어들지도 몰라요."],
+"수능 필수 25":["N|When you choose a university, consider every option carefully.|대학을 고를 때는 모든 선택지를 신중하게 고려하세요.","N|First, evaluate your priority: is it the major, the city, or the cost?|먼저 우선순위를 평가하세요. 전공인가요, 도시인가요, 비용인가요?","N|Every choice has some risk.|모든 선택에는 어느 정도 위험이 있어요.","N|If your first plan fails, always have an alternative.|첫 번째 계획이 실패하면, 항상 대안을 마련해 두세요."]
+});
+var SPK={M:["👧","Mina"],J:["👦","Jun"],T:["🤖","Tobi"],C:["🐶","Coco"],K:["👩‍🏫","Ms. Kim"],D:["👨","Dad"],O:["👩","Mom"],N:["📖",""]};
+function storyOf(u){var a=STORY[u.n];if(!a)return null;return a.map(function(l){var p=l.split("|");return {sp:p[0],en:p[1],ko:p[2]}})}
+
+function stStrip(t){return String(t).replace(/^['"]|['"]$/g,"").replace(/[.!?]+['"]?$/,"").trim()}
+function storyMark(t,ws){var out=esc(t);ws.forEach(function(w){if(w.length<3)return;out=out.replace(new RegExp("\\b("+w.replace(/[^a-z]/gi,"")+"(?:s|es|ed|d|ing)?)\\b","gi"),'<b class="hl">$1</b>')});return out}
+var STK=0;
+function storyPlay(from){var my=++STK,bs=app.querySelectorAll(".sb");try{speechSynthesis.cancel()}catch(e){}
+  var go=function(i){if(STK!==my||i>=bs.length){bs.forEach(function(b){b.classList.remove("on")});return}bs.forEach(function(b,j){b.classList.toggle("on",j===i)});
+    var t=bs[i].dataset.en,done=false,nx=function(){if(done)return;done=true;setTimeout(function(){go(i+1)},350)};
+    try{if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined")return setTimeout(nx,1800);pickVoice();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(VO)u.voice=VO;u.rate=S.slow?.65:.85;u.onend=nx;u.onerror=nx;speechSynthesis.speak(u);setTimeout(nx,Math.max(2500,t.length*120))}catch(e){setTimeout(nx,1800)}};
+  go(from||0)}
+function storyItems(u,ti){
+  var L=storyOf(u);if(!L)return [];var out=[{k:"story",lines:L}],used={};
+  var cand=L.filter(function(l){var e=stStrip(l.en);return e.split(" ").length<=(ti>=4?18:13)&&!/['"]/.test(e.slice(0,1))});
+  var withW=sh(cand.filter(function(l){var e=stStrip(l.en).toLowerCase();return u.w.some(function(w){return new RegExp("\\b"+w[0]+"(s|es)?\\b").test(e)})}));
+  withW.slice(0,2).forEach(function(l){used[l.en]=1;var f=mkFill(u,[stStrip(l.en),l.ko]);if(f)out.push(f)});
+  var ar=sh(cand.filter(function(l){return !used[l.en]&&stStrip(l.en).split(" ").length<=10&&stStrip(l.en).split(" ").length>=4}))[0];
+  if(ar)out.push({k:"arr",s:[stStrip(ar.en),ar.ko]});
+  return out;
+}
+function autoHwDay(){var td=day(new Date()),lim=new Date();lim.setDate(lim.getDate()-3);var L=day(lim),best=null;
+  Object.keys(S.ld||{}).forEach(function(i){var d=S.ld[i];if(UNITS[i]&&UNITS[i].t===S.lv&&d>=L&&!(S.hwok||{})[d]&&(!best||d>best))best=d});return best}
+function startAutoHw(d){
+  var us=Object.keys(S.ld||{}).filter(function(i){return S.ld[i]===d&&UNITS[i]&&UNITS[i].t===S.lv}).map(function(i){return UNITS[i]});if(!us.length)return home();
+  var ti=TIERS.indexOf(S.lv),kid=ti<=0,pool=[],ss=[];us.forEach(function(u){pool=pool.concat(u.w);ss=ss.concat(u.s)});
+  var all={};pool.forEach(function(w){all[w[0]]=w});var mw=((S.mw||{})[d]||[]).filter(function(k){return all[k]}).map(function(k){return all[k]});
+  var P1=[];sh(mw).slice(0,6).forEach(function(w){P1.push({k:kid?"rword":"type",w:w,pool:pool})});sh(pool).filter(function(w){return mw.indexOf(w)<0}).slice(0,Math.max(0,4-P1.length)).forEach(function(w,j){P1.push({k:j%2?"word":"rword",w:w,pool:pool})});
+  var P2=[];us.slice(0,2).forEach(function(u){storyItems(u,ti).filter(function(q){return q.k!=="story"}).slice(0,2).forEach(function(q){P2.push(q)})});
+  var P3=[];sh(ss).slice(0,3).forEach(function(x,j){P3.push(ti>=2&&j<2&&x[0].split(" ").length<=10?{k:"write",s:x}:{k:"dict",s:x})});
+  var P4=[];for(var g=0;g<4&&P4.length<2;g++){var q=learnedGramQ(S.lv);if(q&&!P4.some(function(x){return x.g[0]===q.g[0]}))P4.push(q)}
+  var stg=[["🔁 틀린 단어 다시",P1],["📚 이야기 복습",P2],["✍️ 쓰기",P3],["✏️ 문법",P4]].filter(function(x){return x[1].length});
+  T=false;U=-7;CU={n:"숙제 "+d.slice(5).replace("-","/"),e:"📝",t:S.lv,w:pool,s:ss,hwd:d};score=0;qi=0;HP=10;FAIL=false;LM=[];MS=[];RT=function(){startAutoHw(d)};
+  LV0=Math.floor(S.xp/LVSTEP)+1;XP0=S.xp;GOAL0=todayXp();Q=[];
+  stg.forEach(function(x,i){var lab=(i+1)+"/"+stg.length+"단계 · "+x[0];sh(x[1]).forEach(function(q){q.st=lab;Q.push(q)})});
+  BASE=Q.length;show();
+}
 function startUnit(u,idx,focus){
   if(focus===undefined&&idx>=0){focus=dayFocus();MIS=!!focus&&S.misd!==day(new Date())}
   T=false;U=idx;CU=u;score=0;qi=0;HP=5;FAIL=false;LM=[];MS=[];RT=null;
@@ -2137,12 +2289,13 @@ function startUnit(u,idx,focus){
     Q=sh(Q).slice(0,8);if(focus)Q=Q.concat(sh(focusItems(u,ti,focus)).slice(0,4));
     Q.unshift({k:"say",s:sh(u.s)[0]});
   }else{
-    var bgw=u.w.length>=10,W=[];ws.forEach(function(w,wi){W.push({k:"word",w:w});if(!bgw||wi%3!==2)W.push({k:"rword",w:w})});
+    var bgw=u.w.length>=10,W=[];ws.forEach(function(w,wi){W.push({k:wi%2?"rword":"word",w:w})});
     if(u.ph)sh(u.w).slice(0,4).forEach(function(w){W.push({k:"phon",w:w})});
-    sh(u.w).slice(0,bgw?6:4).forEach(function(w){W.push({k:kid?"lpic":"listen",w:w})});
+    sh(u.w).slice(0,bgw?4:3).forEach(function(w){W.push({k:kid?"lpic":"listen",w:w})});
     var mw=sh(u.w),mP=mw.length>=12?6:mw.length>=10?5:4;if(mw.length>=4){for(var mi=0;mi<mw.length&&mi<2*mP;mi+=mP){var mp=mw.slice(mi,mi+mP);if(mp.length<mP)mp=mw.slice(mw.length-mP);W.push({k:"match",ps:mp})}}
-    if(!kid)sh(u.w).slice(0,hi?(bgw?5:3):(bgw?3:2)).forEach(function(w){W.push({k:"type",w:w})});
-    var SS=[];sh(u.s).forEach(function(x){SS.push({k:"arr",s:x})});sh(u.s).forEach(function(x){var f=mkFill(u,x);if(f)SS.push(f)});
+    if(!kid)sh(u.w).slice(0,hi?3:2).forEach(function(w){W.push({k:"type",w:w})});
+    var SY=storyItems(u,ti);
+    var SS=[],us2=sh(u.s);us2.slice(0,3).forEach(function(x){SS.push({k:"arr",s:x})});us2.slice(3).concat(us2.slice(0,3)).slice(0,3).forEach(function(x){var f=mkFill(u,x);if(f)SS.push(f)});
     if(!kid)sh(u.s).slice(0,2).forEach(function(x){SS.push({k:"dict",s:x})});
     if(ti>=2)u.s.slice().sort(function(a,b){return a[0].length-b[0].length}).slice(0,ti>=3?2:1).forEach(function(x){if(x[0].split(" ").length<=10)SS.push({k:"write",s:x})});
     if(kid){var lq=lsentQ(u);if(lq)SS.push(lq)}
@@ -2151,17 +2304,17 @@ function startUnit(u,idx,focus){
     var GQ=[];for(var gi=0;gi<6&&GQ.length<3;gi++){var lgq=learnedGramQ(u.t);if(lgq&&!GQ.some(function(x){return x.g[0]===lgq.g[0]}))GQ.push(lgq)}
     var PV=[],pp=[];tierUnits(u.t).forEach(function(i){if(i!==idx&&S.done[i]&&!UNITS[i].cu)pp=pp.concat(UNITS[i].w)});pp=sh(pp);
     if(pp.length>=4)pp.slice(0,4).forEach(function(w,j){PV.push({k:j%2?"rword":"word",w:w,pool:pp})});
-    var stages=[["🔤 단어 익히기",W],["🔁 지난 단원 단어 복습",PV],["📝 문장 만들기",SS],["💬 대화",TK],["📖 독해",RD],["✏️ 문법 복습",GQ]];
+    var stages=[["🔤 단어 익히기",W],["📚 스토리",SY],["🔁 지난 단원 단어 복습",PV],["📝 문장 만들기",SS],["💬 대화",TK],["📖 독해",RD],["✏️ 문법 복습",GQ]];
     if(focus){var F=focusItems(u,ti,focus);if(F.length)stages.push(["⭐ 오늘의 특별 연습",F])}
     stages=stages.filter(function(x){return x[1].length});
     var nS=stages.length+1,WU=[];
     sh(u.s).slice(0,kid?2:3).forEach(function(x){WU.push({k:"say",s:x})});WU.push({k:"sayd",g:ti<=0?sh(TALK0)[0]:talkAsSay(ti)});
     if(kid)WU.push({k:"sayd",g:sh(TALK0)[0]});
     WU.forEach(function(q){q.st="1/"+nS+"단계 · 🗣️ 듣고 따라 말하기"});Q=WU;
-    stages.forEach(function(x,i){var lab=(i+2)+"/"+nS+"단계 · "+x[0];sh(x[1]).forEach(function(q){q.st=lab;Q.push(q)})});
+    stages.forEach(function(x,i){var lab=(i+2)+"/"+nS+"단계 · "+x[0],arr=x[1][0]&&x[1][0].k==="story"?[x[1][0]].concat(sh(x[1].slice(1))):sh(x[1]);arr.forEach(function(q){q.st=lab;Q.push(q)})});
     HP=10;
   }
-  BASE=Q.filter(function(q){return q.k!=="say"&&q.k!=="sayd"}).length;show();
+  BASE=Q.filter(function(q){return q.k!=="say"&&q.k!=="sayd"&&q.k!=="story"}).length;show();
 }
 function start(i){var u=UNITS[i];if(!S.nocards&&!S.done[i])return cards(u,i,0);startUnit(u,i)}
 function cards(u,i,k){
@@ -2221,6 +2374,15 @@ function show(){
     })};
     mk("ml",q.ps,"l");mk("mr",R,"r");
     $("go").onclick=function(){if(this.dataset.done)return next();this.dataset.done=1;verdict(bad===0,"","😢 틀린 짝이 "+bad+"번 있었어요");this.textContent="계속"};
+  }else if(q.k==="story"){
+    var swd=(u.w||[]).map(function(w){return w[0]});
+    h+='<p class="q">📚 오늘의 이야기 <small style="font-weight:600;color:var(--sub)">'+esc(u.n||"")+'</small></p><div class="sty" id="sty">'+q.lines.map(function(l,i){var sp=SPK[l.sp]||SPK.N;return '<div class="sb'+(l.sp==="N"?' nar':'')+'" data-en="'+esc(l.en)+'" style="animation-delay:'+(i*0.35)+'s"><span class="sav">'+sp[0]+'</span><div class="sbx">'+(sp[1]?'<b class="snm">'+sp[1]+'</b>':'')+'<div class="sen">'+storyMark(l.en,swd)+'</div><div class="sko">'+esc(l.ko)+'</div></div></div>'}).join('')+'</div><div class="row2" style="margin-top:10px"><button class="btn btn2" id="sre">🔊 다시 듣기</button><button class="btn btn2" id="sko">🇰🇷 뜻 보기</button></div>';
+    app.innerHTML=h+foot("다 읽었어요 👍");
+    $("go").disabled=false;$("go").onclick=function(){STK++;try{speechSynthesis.cancel()}catch(e){}next()};
+    $("sre").onclick=function(){storyPlay(0)};
+    $("sko").onclick=function(){var y=$("sty");y.classList.toggle("showko");this.textContent=y.classList.contains("showko")?"🇰🇷 뜻 숨기기":"🇰🇷 뜻 보기"};
+    app.querySelectorAll(".sb").forEach(function(b,i){b.onclick=function(){storyPlay(i)}});
+    setTimeout(function(){storyPlay(0)},600);
   }else if(q.k==="pick"){
     var po=sh(q.o.slice());h+='<p class="q">⚠️ 어법상 올바른 문장을 고르세요</p>';
     po.forEach(function(x,i){h+='<button class="opt rd" data-i="'+i+'">'+esc(x)+'</button>'});
@@ -2367,11 +2529,13 @@ function finish(){
   if(S.days.indexOf(today)<0){S.days.push(today);S.days=S.days.slice(-90)}
   var pct=BASE?Math.round(score/BASE*100):0;
   if(U>=0&&S.hw&&S.hw.u.indexOf(U)>=0&&S.hw.done.indexOf(U)<0){S.hw.done.push(U);S.hwd=(S.hwd||0)+1}
+  if(U>=0||U===-7){S.mw=S.mw||{};var mwl=(S.mw[today]||[]).slice();LM.forEach(function(w){if(mwl.indexOf(w)<0)mwl.push(w)});S.mw[today]=mwl.slice(-30);Object.keys(S.mw).forEach(function(k){if(k<day(new Date(Date.now()-14*864e5)))delete S.mw[k]})}
+  var hwb=0;if(U===-7&&CU.hwd){S.hwok=S.hwok||{};if(!S.hwok[CU.hwd]){hwb=10;S.coins=(S.coins||0)+10}S.hwok[CU.hwd]=1;S.hwn=(S.hwn||0)+1}
   if(U>=0){S.ld=S.ld||{};S.ld[U]=today;S.done[U]=(S.done[U]||0)+1;S.best[CU.n]=Math.max(S.best[CU.n]||0,pct)}
   sfx("win");
   LAST=["Fluentree",S.name,today,CU.n,score+"/"+BASE,S.xp,S.streak,LM.join(",")].join("|");
   syncSubmit(CU.n,CU.t,score,BASE,LM,S.xp,S.streak);
-  var gain=S.xp-XP0,lv=Math.floor(S.xp/LVSTEP)+1,msg="";
+  var gain=S.xp-XP0,lv=Math.floor(S.xp/LVSTEP)+1,msg="";if(hwb)msg+='<div class="badge">📝 숙제 완료! 🪙+10</div>';
   if(lv>LV0)msg+='<div class="badge">🎉 레벨 업! Lv.'+lv+'</div>';
   if(GOAL0<GOAL&&todayXp()>=GOAL)msg+='<div class="badge">🎯 오늘 목표 달성!</div>';
   if(U>=0&&pct===100)S.perfect=(S.perfect||0)+1;
