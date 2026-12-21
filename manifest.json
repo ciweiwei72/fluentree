@@ -1,0 +1,16 @@
+{
+  "name": "Fluentree 영어숲",
+  "short_name": "Fluentree",
+  "description": "윤선생영어숲 & ESL학원 영어 학습 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6faf4",
+  "theme_color": "#2f9e5b",
+  "lang": "ko",
+  "icons": [
+    {"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

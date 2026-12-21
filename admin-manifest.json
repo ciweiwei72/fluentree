@@ -1,0 +1,17 @@
+{
+  "name": "Fluentree 원장",
+  "short_name": "Fluentree 원장",
+  "description": "Fluentree 원장님 현황판",
+  "id": "./admin.html",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#13202b",
+  "theme_color": "#1d3557",
+  "lang": "ko",
+  "icons": [
+    {"src": "admin-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "admin-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
