@@ -315,12 +315,19 @@ body.pdfmode .hw1w{overflow:visible;margin:0 0 14px;padding:0}
 .hw1 h3{font-size:15.5px;margin:14px 0 6px;color:#1d6b3b;border-left:5px solid #2f9e5b;padding-left:8px}.hw1 h3 small{font-weight:600;color:#777;font-size:12px;margin-left:6px}
 .hw1 .hwg2{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
 .hw1 .hwr{display:flex;align-items:center;gap:6px;min-height:34px;border-bottom:1px dashed #ddd}.hw1 .hwr>b,.hw1 .hwq>b{width:22px;height:22px;flex:none;border-radius:50%;background:#2f9e5b;color:#fff;font-size:12px;display:grid;place-items:center}
-.hw1 .hwm{min-width:118px;font-weight:700;font-size:13.5px}.hw1 .hwe{min-width:110px;font-weight:800;font-size:15px;color:#2f6fe0}.hw1 .hwh{font-weight:800;color:#bbb;font-size:13px}.hw1 .hwx{color:#e5484d;font-style:normal;font-weight:900}
+.hw1 .hwm{min-width:150px;font-weight:700;font-size:13.5px}.hw1 .hwe{min-width:110px;font-weight:800;font-size:15px;color:#2f6fe0}.hw1 .hwh{font-weight:800;color:#bbb;font-size:13px}.hw1 .hwx{color:#e5484d;font-style:normal;font-weight:900}
 .hw1 .hwl{flex:1;border-bottom:1.5px solid #888;height:22px;min-width:60px;display:block}
 .hw1 .hwq{display:flex;gap:8px;margin:0 0 9px;align-items:flex-start}.hw1 .hwq>div{flex:1;font-size:15px}.hw1 .hwq small{display:block;color:#777;font-size:12px}.hw1 .hwq .hwl{margin-top:16px;width:100%}
 .hw1 .hwo{display:block;margin-top:3px;font-weight:700;color:#333}.hw1 .hwb{font-weight:700;color:#2f6fe0}.hw1 .hwn{color:#999;font-size:12px;font-style:normal}
 .hw1 .hwf{position:absolute;left:30px;right:30px;bottom:18px;text-align:center;font-size:12px;color:#2f9e5b;font-weight:700;border-top:1px solid #e3efe6;padding-top:8px}
 .hwkey{background:#fff;color:#1d2a22}.hwk{font-size:13px;line-height:1.7;border-bottom:1px dashed #ddd;padding:6px 0}.hwk b{color:#1d6b3b;margin-right:6px}
+.wb.hw1{padding-bottom:64px!important}.hw1 .hwhid{display:none!important}
+.hw1 .hwA{border-bottom:1px dashed #ddd;padding:2px 0 4px}.hw1 .hwa1{display:flex;align-items:center;gap:8px}.hw1 .hwa2{display:flex;gap:12px;margin:2px 0 0 30px}.hw1 .hwa2 .hwl{height:24px}
+.hw1 .hwno{width:22px;height:22px;flex:none;border-radius:50%;background:#2f9e5b;color:#fff;font-size:12px;display:inline-grid;place-items:center}
+.hw1 .hwtr{font-size:25px;font-weight:600;letter-spacing:3px;color:#c4cec8;margin-left:4px;padding:0 10px;border-bottom:1.5px dashed #c4cec8;line-height:1.15}
+.hw1 .hwg4{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 18px}.hw1 .hwB{display:flex;align-items:center;gap:6px;min-height:32px;border-bottom:1px dashed #ddd}
+.hw1 .hwts{display:block;font-size:20px;font-weight:600;letter-spacing:1.5px;color:#c4cec8;margin-top:6px;border-bottom:1.5px dashed #c4cec8;line-height:1.3;padding-bottom:2px}
+.hw1 .hwE .hwl{margin-top:20px}
 .lkey{color:var(--pri);border-bottom:4px solid var(--gold);padding:0 2px}
 .blk{display:inline-block;min-width:64px;padding:0 10px;margin:0 4px;border-bottom:4px solid var(--gold);color:var(--sub);animation:lshk 1s infinite}
 .blk.ok{animation:ldrop .55s cubic-bezier(.2,1.6,.4,1);color:var(--pri);border-color:var(--pri)}
@@ -2577,7 +2584,7 @@ function hwData(n){
   if(!units.length&&!grams.length&&!miss.length)return null;
   return {n:n,d:d,units:units,grams:grams,miss:miss,ls:ls.slice(-4)};
 }
-function hwOne(D,key){
+function hwOne(D){
   var pool=[],sn={};D.miss.forEach(function(w){sn[w[0]]=1});D.units.forEach(function(i){UNITS[i].w.forEach(function(w){if(!sn[w[0]]){sn[w[0]]=1;pool.push(w)}})});pool=sh(pool);
   var A=D.miss.slice(0,8);while(A.length<8&&pool.length)A.push(pool.shift());
   var B=pool.splice(0,4);if(B.length<4)B=B.concat(sh(A).slice(0,4-B.length));
@@ -2588,30 +2595,43 @@ function hwOne(D,key){
     if(idx<0){var c=toks.map(function(t,j){return [t.replace(/[^A-Za-z']/g,"").length,j]}).filter(function(x){return x[0]>=4}).sort(function(a,b){return b[0]-a[0]});if(!c.length)return;idx=c[0][1]}
     var ans=toks[idx].replace(/[^A-Za-z']/g,"");toks[idx]=toks[idx].replace(ans,"( "+ans[0]+"_____ )");usedS[s[0]]=1;C.push({q:toks.join(" "),k:s[1],a:ans})});
   var G=[];D.grams.forEach(function(g){var ch=GCOURSE[g.gk][g.gi];if(ch&&ch.q)sh(ch.q).forEach(function(q){if(G.length<3)G.push({q:q[0],o:sh([q[1],q[2],q[3]]),a:q[1],k:q[4],t:ch.t})})});
-  var E=ss.filter(function(s){return !usedS[s[0]]}).slice(0,G.length?2:3);
+  var E=ss.filter(function(s){return !usedS[s[0]]}).slice(0,3);
   var R=G.length?[]:ss.filter(function(s){return !usedS[s[0]]&&E.indexOf(s)<0&&s[0].split(" ").length>=4}).slice(0,2);
-  var ln='<span class="hwl"></span>',no=0,h='<div class="wb hw1">';
+  var it=function(p,a,inner,cls){return '<div class="hwit '+(cls||'')+'" data-p="'+p+'" data-a="'+esc(a)+'">'+inner+'</div>'},no='<b class="hwno"></b>',ln='<span class="hwl"></span>';
+  var sec=function(t,sub,body){return '<div class="hwsec"><h3><span class="hwL"></span>. '+t+' <small>'+sub+'</small></h3>'+body+'</div>'};
+  var h='<div class="wb hw1">';
   h+='<div class="hwt"><div><small>🌳 Fluentree 맞춤 숙제</small><b>'+esc(D.n)+'</b></div><div class="hwi"><span>📅 '+esc(D.d.slice(5).replace("-","/"))+'</span><span>❌ 틀린 단어 '+D.miss.length+'개</span><span class="hws">부모님 확인 ☐</span></div></div>';
   h+='<div class="hwls">📚 최근 공부: '+esc(D.ls.join(" · "))+'</div>';
-  h+='<h3>A. 틀린 단어 다시 쓰기 <small>뜻을 보고 영어로 2번 써요 (첫 글자 힌트)</small></h3><div class="hwg2">';
-  A.forEach(function(w){no++;key.push(no+". "+w[0]);h+='<div class="hwr"><b>'+no+'</b><span class="hwm">'+(w[2]||"")+' '+esc(w[1])+(sn[w[0]]&&D.miss.indexOf(w)>=0?' <i class="hwx">✗</i>':'')+'</span><span class="hwh">'+esc(w[0][0])+'</span>'+ln+ln+'</div>'});
-  h+='</div><h3>B. 뜻 쓰기 <small>영어 단어의 뜻을 우리말로</small></h3><div class="hwg2">';
-  B.forEach(function(w){no++;key.push(no+". "+w[1]);h+='<div class="hwr"><b>'+no+'</b><span class="hwe">'+esc(w[0])+'</span>'+ln+'</div>'});
-  h+='</div><h3>C. 빈칸 채우기 <small>문장에 알맞은 단어를 써요</small></h3>';
-  C.forEach(function(c){no++;key.push(no+". "+c.a);h+='<div class="hwq"><b>'+no+'</b><div>'+esc(c.q)+'<small>'+esc(c.k)+'</small></div></div>'});
-  if(G.length){h+='<h3>D. 문법 <small>'+esc(G[0].t)+' · 알맞은 것에 ○</small></h3>';G.forEach(function(g){no++;key.push(no+". "+g.a);h+='<div class="hwq"><b>'+no+'</b><div>'+esc(g.q)+'<span class="hwo">'+g.o.map(function(o,j){return '①②③'[j]+' '+esc(o)}).join('&nbsp;&nbsp;&nbsp;')+'</span></div></div>'})}
-  else if(R.length){h+='<h3>D. 문장 배열 <small>단어를 바르게 늘어놓아 써요</small></h3>';R.forEach(function(s){no++;key.push(no+". "+s[0]+".");var t=sh(s[0].replace(/[.?!]$/,"").split(" "));h+='<div class="hwq"><b>'+no+'</b><div><span class="hwb">'+t.map(esc).join(' / ')+'</span><small>'+esc(s[1])+'</small>'+ln+'</div></div>'})}
-  h+='<h3>'+(G.length||R.length?'E':'D')+'. 영작 <small>우리말을 영어로 (낱말 수 힌트)</small></h3>';
-  E.forEach(function(s){no++;key.push(no+". "+s[0]+".");h+='<div class="hwq"><b>'+no+'</b><div>'+esc(s[1])+' <i class="hwn">('+s[0].split(" ").length+'단어)</i>'+ln+'</div></div>'});
+  h+=sec('틀린 단어 따라 쓰기','회색 글자를 따라 쓴 뒤, 혼자 5번 써요',A.map(function(w,j){var ms=D.miss.indexOf(w)>=0;
+    return it(j<6?0:8,w[0],'<div class="hwa1">'+no+'<span class="hwm">'+(w[2]||"")+' '+esc(w[1])+(ms?' <i class="hwx">✗</i>':'')+'</span><span class="hwtr">'+esc(w[0])+'</span></div><div class="hwa2">'+ln+ln+ln+ln+ln+'</div>','hwA')}).join(''));
+  h+=sec('뜻 쓰기','영어 단어의 뜻을 우리말로','<div class="hwg4">'+B.map(function(w,j){return it(j<2?2:6,w[1],no+'<span class="hwe">'+esc(w[0])+'</span>'+ln,'hwB')}).join('')+'</div>');
+  h+=sec('빈칸 채우기','문장에 알맞은 단어를 써요',C.map(function(c,j){return it([1,5,9][j],c.a,no+'<div>'+esc(c.q)+'<small>'+esc(c.k)+'</small></div>','hwq')}).join(''));
+  if(G.length)h+=sec('문법',esc(G[0].t)+' · 알맞은 것에 ○',G.map(function(g,j){return it([3,7,9][j],g.a,no+'<div>'+esc(g.q)+'<span class="hwo">'+g.o.map(function(o,k){return '①②③'[k]+' '+esc(o)}).join('&nbsp;&nbsp;&nbsp;')+'</span></div>','hwq')}).join(''));
+  else if(R.length)h+=sec('문장 배열','단어를 바르게 늘어놓아 써요',R.map(function(s,j){var t=sh(s[0].replace(/[.?!]$/,"").split(" "));return it([3,7][j],s[0]+".",no+'<div><span class="hwb">'+t.map(esc).join(' / ')+'</span><small>'+esc(s[1])+'</small>'+ln+'</div>','hwq')}).join(''));
+  h+=sec('영작','회색 문장을 따라 쓴 뒤, 아래 줄에 혼자 써요',E.map(function(s,j){return it([0,4,9][j],s[0]+".",no+'<div>'+esc(s[1])+' <i class="hwn">('+s[0].split(" ").length+'단어)</i><span class="hwts">'+esc(s[0])+'.</span>'+ln+'</div>','hwq hwE')}).join(''));
   h+='<div class="hwf">✏️ 다 풀면 틀린 단어를 소리 내어 3번 읽어요 · 앱에서 같은 단원을 한 번 더 하면 2화 이야기가 열려요!</div></div>';
   return h;
+}
+/* 한 장에 맞게 자동 조절 + 번호·정답 */
+function hwFit(){
+  var keys=[];
+  app.querySelectorAll(".wb.hw1").forEach(function(el){
+    var ov=function(){return el.scrollHeight>el.clientHeight+1},secU=function(){el.querySelectorAll(".hwsec").forEach(function(sc){sc.style.display=sc.querySelector(".hwit:not(.hwhid)")?"":"none"})},g=0;
+    while(ov()&&g++<40){var its=[].slice.call(el.querySelectorAll(".hwit:not(.hwhid)"));if(!its.length)break;var mx=its.reduce(function(a,b){return +b.dataset.p>+a.dataset.p?b:a});if(+mx.dataset.p<=0)break;mx.classList.add("hwhid");secU()}
+    [].slice.call(el.querySelectorAll(".hwit.hwhid")).sort(function(a,b){return a.dataset.p-b.dataset.p}).forEach(function(x){x.classList.remove("hwhid");secU();if(ov()){x.classList.add("hwhid");secU()}});
+    el.querySelectorAll(".hwit.hwhid").forEach(function(x){x.remove()});el.querySelectorAll(".hwsec").forEach(function(sc){if(!sc.querySelector(".hwit"))sc.remove()});
+    el.querySelectorAll(".hwsec .hwL").forEach(function(L,k){L.textContent="ABCDEFG"[k]});
+    var ks=[];el.querySelectorAll(".hwit").forEach(function(x,k){var b=x.querySelector(".hwno");if(b)b.textContent=k+1;ks.push((k+1)+". "+x.dataset.a)});
+    keys.push([el.querySelector(".hwt b").textContent,ks]);
+  });
+  var ky=app.querySelector(".hwkey");if(ky)ky.innerHTML='<div class="shd"><span>🌳 Fluentree 맞춤 숙제</span><span>정답지 (원장님용)</span></div>'+keys.map(function(k){return '<div class="hwk"><b>'+esc(k[0])+'</b> '+k[1].map(esc).join(' &nbsp; ')+'</div>'}).join('');
 }
 function autoHwAll(){
   var L=autoHwList(),h='<div class="noprint"><button class="x" id="bk">← 현황판</button>'+(typeof pdfBtn==="function"?pdfBtn():'')+'<p class="sub">최근 3일 안에 공부한 학생 '+L.length+'명 · <b>학생마다 딱 1장</b>, 틀린 단어와 틀린 문제 위주로 만들었어요. 마지막 장은 정답지예요.</p></div>';
   if(!L.length)h+='<p class="sub">최근 3일 동안 받은 결과가 없어요. 학생들이 보낸 결과를 현황판에 붙여넣으면 숙제가 자동으로 만들어져요.</p>';
-  var KY=[];L.forEach(function(x){var D=hwData(x.n);if(!D)return;var k=[];h+='<div class="hw1w" style="page-break-after:always">'+hwOne(D,k)+'</div>';KY.push([x.n,k])});
-  if(KY.length)h+='<div class="hw1w"><div class="wb hwkey"><div class="shd"><span>🌳 Fluentree 맞춤 숙제</span><span>정답지 (원장님용)</span></div>'+KY.map(function(k){return '<div class="hwk"><b>'+esc(k[0])+'</b> '+k[1].map(esc).join(' &nbsp; ')+'</div>'}).join('')+'</div></div>';
-  app.innerHTML=h;$("bk").onclick=teacher;
+  var nk=0;L.forEach(function(x){var D=hwData(x.n);if(!D)return;nk++;h+='<div class="hw1w" style="page-break-after:always">'+hwOne(D)+'</div>'});
+  if(nk)h+='<div class="hw1w"><div class="wb hwkey"></div></div>';
+  app.innerHTML=h;$("bk").onclick=teacher;hwFit();
   if(L.length&&typeof bindPdf==="function")bindPdf("전체 숙제 "+day(new Date())+".pdf");
 }
 function bindHw(){
