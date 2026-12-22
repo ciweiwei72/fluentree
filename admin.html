@@ -3157,7 +3157,7 @@ function vocab(){
 var SEL='style="width:100%;padding:12px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)"';
 function unitOpts(){return TIERS.map(function(t,ti){return '<optgroup label="'+ICON[ti]+' '+t+'">'+builtinUnits(t).map(function(i,k){return '<option value="'+i+'">'+(k+1)+'과. '+esc(UNITS[i].n)+'</option>'}).join('')+'</optgroup>'}).join('')}
 function allNames(){var a=(S.roster||[]).slice();(S.t||[]).forEach(function(l){var n=l.split("|")[1];if(a.indexOf(n)<0)a.push(n)});return a.sort()}
-function hwBox(){var it=autoHwList();return '<h2>📄 숙제 프린트 (자동)</h2><p class="sub">학생마다 <b>틀린 단어·문제 위주로 딱 1장</b> 숙제가 저절로 만들어져요 (정답지 포함). 고를 것 없이 누르기만 하세요.</p><button class="btn" id="hwa" style="margin:4px 0 14px">'+(it.length?'📄 맞춤 숙제 PDF ('+it.length+'명)':'📄 맞춤 숙제 PDF')+'</button>'}
+function hwBox(){var it=autoHwList();return '<h2>📄 숙제 프린트 (자동)</h2><p class="sub">학생마다 <b>앞면 단어 · 뒷면 워크북</b> 2페이지 숙제가 저절로 만들어져요 (정답지 포함, 양면 인쇄용). 고를 것 없이 누르기만 하세요.</p><button class="btn" id="hwa" style="margin:4px 0 14px">'+(it.length?'📄 맞춤 숙제 PDF ('+it.length+'명)':'📄 맞춤 숙제 PDF')+'</button>'}
 function hwItems(n,rows){
   rows=rows||parseRows().filter(function(p){return p[1]===n});if(!rows.length)return null;
   var d=rows.map(function(p){return p[2]}).sort().pop(),seen={},items=[];
@@ -3180,50 +3180,55 @@ function hwData(n){
 }
 function hwOne(D){
   var pool=[],sn={};D.miss.forEach(function(w){sn[w[0]]=1});D.units.forEach(function(i){UNITS[i].w.forEach(function(w){if(!sn[w[0]]){sn[w[0]]=1;pool.push(w)}})});pool=sh(pool);
-  var A=D.miss.slice(0,8);while(A.length<8&&pool.length)A.push(pool.shift());
-  var B=pool.splice(0,4);if(B.length<4)B=B.concat(sh(A).slice(0,4-B.length));
+  var A=D.miss.slice(0,10);while(A.length<10&&pool.length)A.push(pool.shift());
+  var more=function(k){var x=pool.splice(0,k);if(x.length<k)x=x.concat(sh(A).slice(0,k-x.length));return x};
+  var B=more(8),W=more(8);
   var mk={};D.miss.forEach(function(w){mk[w[0].toLowerCase()]=1});
   var ss=[];D.units.forEach(function(i){UNITS[i].s.forEach(function(s){ss.push(s)})});ss=sh(ss);
   ss.sort(function(a,b){var f=function(s){return s[0].toLowerCase().split(/[^a-z']+/).some(function(t){return mk[t]})?0:1};return f(a)-f(b)});
-  var C=[],usedS={};ss.forEach(function(s){if(C.length>=3)return;var toks=s[0].split(" "),idx=toks.findIndex(function(t){return mk[t.toLowerCase().replace(/[^a-z']/g,"")]});
+  var C=[],usedS={};ss.forEach(function(s){if(C.length>=(ss.length>=10?5:3))return;var toks=s[0].split(" "),idx=toks.findIndex(function(t){return mk[t.toLowerCase().replace(/[^a-z']/g,"")]});
     if(idx<0){var c=toks.map(function(t,j){return [t.replace(/[^A-Za-z']/g,"").length,j]}).filter(function(x){return x[0]>=4}).sort(function(a,b){return b[0]-a[0]});if(!c.length)return;idx=c[0][1]}
     var ans=toks[idx].replace(/[^A-Za-z']/g,"");toks[idx]=toks[idx].replace(ans,"( "+ans[0]+"_____ )");usedS[s[0]]=1;C.push({q:toks.join(" "),k:s[1],a:ans})});
-  var G=[];D.grams.forEach(function(g){var ch=GCOURSE[g.gk][g.gi];if(ch&&ch.q)sh(ch.q).forEach(function(q){if(G.length<3)G.push({q:q[0],o:sh([q[1],q[2],q[3]]),a:q[1],k:q[4],t:ch.t})})});
-  var E=ss.filter(function(s){return !usedS[s[0]]}).slice(0,3);
-  var R=G.length?[]:ss.filter(function(s){return !usedS[s[0]]&&E.indexOf(s)<0&&s[0].split(" ").length>=4}).slice(0,2);
+  var G=[];D.grams.forEach(function(g){var ch=GCOURSE[g.gk][g.gi];if(ch&&ch.q)sh(ch.q).forEach(function(q){if(G.length<5)G.push({q:q[0],o:sh([q[1],q[2],q[3]]),a:q[1],k:q[4],t:ch.t})})});
+  var E=ss.filter(function(s){return !usedS[s[0]]}).slice(0,ss.length>=10?4:3);
+  var R=G.length?[]:ss.filter(function(s){return !usedS[s[0]]&&E.indexOf(s)<0&&s[0].split(" ").length>=4}).slice(0,4);
   var it=function(p,a,inner,cls){return '<div class="hwit '+(cls||'')+'" data-p="'+p+'" data-a="'+esc(a)+'">'+inner+'</div>'},no='<b class="hwno"></b>',ln='<span class="hwl"></span>';
-  var sec=function(t,sub,body){return '<div class="hwsec"><h3><span class="hwL"></span>. '+t+' <small>'+sub+'</small></h3>'+body+'</div>'};
-  var h='<div class="wb hw1">';
-  h+='<div class="hwt"><div><small>🌳 Fluentree 맞춤 숙제</small><b>'+esc(D.n)+'</b></div><div class="hwi"><span>📅 '+esc(D.d.slice(5).replace("-","/"))+'</span><span>❌ 틀린 단어 '+D.miss.length+'개</span><span class="hws">부모님 확인 ☐</span></div></div>';
-  h+='<div class="hwls">📚 최근 공부: '+esc(D.ls.join(" · "))+'</div>';
-  h+=sec('틀린 단어 따라 쓰기','첫 칸의 회색 단어를 따라 쓰고, 옆 빈칸에 5번 써요',A.map(function(w,j){var ms=D.miss.indexOf(w)>=0;
+  var sec=function(t,sub,body){return body?'<div class="hwsec"><h3><span class="hwL"></span>. '+t+' <small>'+sub+'</small></h3>'+body+'</div>':''};
+  var page=function(kind,body,foot){return '<div class="wb hw1" style="page-break-after:always;margin-bottom:12px"><div class="hwt"><div><small>🌳 Fluentree 맞춤 숙제 · '+kind+'</small><b>'+esc(D.n)+'</b></div><div class="hwi"><span>📅 '+esc(D.d.slice(5).replace("-","/"))+'</span><span>❌ 틀린 단어 '+D.miss.length+'개</span><span class="hws">부모님 확인 ☐</span></div></div><div class="hwls">📚 최근 공부: '+esc(D.ls.join(" · "))+'</div>'+body+'<div class="hwf">'+foot+'</div></div>'};
+  var p1=sec('단어 따라 쓰기','회색 단어를 따라 쓰고, 빈칸에 5번 써요',A.map(function(w,j){var ms=D.miss.indexOf(w)>=0;
     return it(j<6?0:8,w[0],'<div class="hwa1">'+no+'<span class="hwm">'+(w[2]||"")+' '+esc(w[1])+(ms?' <i class="hwx">✗</i>':'')+'</span><span class="hwtr">'+esc(w[0])+'</span>'+ln+ln+'</div><div class="hwa2">'+ln+ln+ln+'</div>','hwA')}).join(''));
-  h+=sec('뜻 쓰기','영어 단어의 뜻을 우리말로','<div class="hwg4">'+B.map(function(w,j){return it(j<2?2:6,w[1],no+'<span class="hwe">'+esc(w[0])+'</span>'+ln,'hwB')}).join('')+'</div>');
-  h+=sec('빈칸 채우기','문장에 알맞은 단어를 써요',C.map(function(c,j){return it([1,5,9][j],c.a,no+'<div>'+esc(c.q)+'<small>'+esc(c.k)+'</small></div>','hwq')}).join(''));
-  if(G.length)h+=sec('문법',esc(G[0].t)+' · 알맞은 것에 ○',G.map(function(g,j){return it([3,7,9][j],g.a,no+'<div>'+esc(g.q)+'<span class="hwo">'+g.o.map(function(o,k){return '①②③'[k]+' '+esc(o)}).join('&nbsp;&nbsp;&nbsp;')+'</span></div>','hwq')}).join(''));
-  else if(R.length)h+=sec('문장 배열','단어를 바르게 늘어놓아 써요',R.map(function(s,j){var t=sh(s[0].replace(/[.?!]$/,"").split(" "));return it([3,7][j],s[0]+".",no+'<div><span class="hwb">'+t.map(esc).join(' / ')+'</span><small>'+esc(s[1])+'</small>'+ln+'</div>','hwq')}).join(''));
-  h+=sec('영작','회색 문장을 따라 쓴 뒤, 아래 줄에 혼자 써요',E.map(function(s,j){return it([0,4,9][j],s[0]+".",no+'<div>'+esc(s[1])+' <i class="hwn">('+s[0].split(" ").length+'단어)</i><span class="hwts">'+esc(s[0])+'.</span>'+ln+'</div>','hwq hwE')}).join(''));
-  h+='<div class="hwf">✏️ 다 풀면 틀린 단어를 소리 내어 3번 읽어요 · 앱에서 같은 단원을 한 번 더 하면 2화 이야기가 열려요!</div></div>';
-  return h;
+  p1+=sec('뜻 쓰기','영어 단어의 뜻을 우리말로','<div class="hwg4">'+B.map(function(w,j){return it(j<4?2:6,w[1],no+'<span class="hwe">'+esc(w[0])+'</span>'+ln,'hwB')}).join('')+'</div>');
+  p1+=sec('영어 단어 쓰기','우리말을 보고 영어로 (첫 글자 힌트)','<div class="hwg4">'+W.map(function(w,j){return it(j<4?3:7,w[0],no+'<span class="hwm">'+esc(w[1])+'</span><span class="hwh">'+esc(w[0].charAt(0))+'</span>'+ln,'hwB')}).join('')+'</div>');
+  var p2=sec('빈칸 채우기','문장에 알맞은 단어를 써요',C.map(function(c,j){return it(j<3?1:5,c.a,no+'<div>'+esc(c.q)+'<small>'+esc(c.k)+'</small></div>','hwq')}).join(''));
+  if(G.length)p2+=sec('문법',esc(G[0].t)+' · 알맞은 것에 ○',G.map(function(g,j){return it(j<3?3:7,g.a,no+'<div>'+esc(g.q)+'<span class="hwo">'+g.o.map(function(o,k){return '①②③'[k]+' '+esc(o)}).join('&nbsp;&nbsp;&nbsp;')+'</span></div>','hwq')}).join(''));
+  else p2+=sec('문장 배열','단어를 바르게 늘어놓아 써요',R.map(function(s,j){var t=sh(s[0].replace(/[.?!]$/,"").split(" "));return it(j<2?3:7,s[0]+".",no+'<div><span class="hwb">'+t.map(esc).join(' / ')+'</span><small>'+esc(s[1])+'</small>'+ln+'</div>','hwq')}).join(''));
+  var M=A.slice(0,5);
+  p2+=sec('영작','회색 문장을 따라 쓴 뒤, 아래 줄에 혼자 써요',E.map(function(s,j){return it(j<2?0:4,s[0]+".",no+'<div>'+esc(s[1])+' <i class="hwn">('+s[0].split(" ").length+'단어)</i><span class="hwts">'+esc(s[0])+'.</span>'+ln+'</div>','hwq hwE')}).join(''));
+  p2+=sec('내 문장 만들기','단어를 넣어 나만의 문장을 써요',M.map(function(w,j){return it(j<2?2:6,'(자유 작문) '+w[0],no+'<div><span class="hwb">'+esc(w[0])+'</span> <small style="display:inline">'+esc(w[1])+'</small>'+ln+'</div>','hwq')}).join(''));
+  return page('① 단어',p1,'✏️ 다 쓴 단어는 소리 내어 3번 읽어요 · 뒷면에 워크북이 있어요 →')+page('② 워크북',p2,'✏️ 앱에서 같은 단원을 한 번 더 하면 2화 이야기가 열려요!');
 }
 /* 한 장에 맞게 자동 조절 + 번호·정답 */
 function hwFit(){
   var keys=[];
-  app.querySelectorAll(".wb.hw1").forEach(function(el){
-    var ov=function(){return el.scrollHeight>el.clientHeight+1},secU=function(){el.querySelectorAll(".hwsec").forEach(function(sc){sc.style.display=sc.querySelector(".hwit:not(.hwhid)")?"":"none"})},g=0;
-    while(ov()&&g++<40){var its=[].slice.call(el.querySelectorAll(".hwit:not(.hwhid)"));if(!its.length)break;var mx=its.reduce(function(a,b){return +b.dataset.p>+a.dataset.p?b:a});if(+mx.dataset.p<=0)break;mx.classList.add("hwhid");secU()}
-    [].slice.call(el.querySelectorAll(".hwit.hwhid")).sort(function(a,b){return a.dataset.p-b.dataset.p}).forEach(function(x){x.classList.remove("hwhid");secU();if(ov()){x.classList.add("hwhid");secU()}});
-    el.querySelectorAll(".hwit.hwhid").forEach(function(x){x.remove()});el.querySelectorAll(".hwsec").forEach(function(sc){if(!sc.querySelector(".hwit"))sc.remove()});
-    el.querySelectorAll(".hwsec .hwL").forEach(function(L,k){L.textContent="ABCDEFG"[k]});
-    var ks=[];el.querySelectorAll(".hwit").forEach(function(x,k){var b=x.querySelector(".hwno");if(b)b.textContent=k+1;ks.push((k+1)+". "+x.dataset.a)});
-    keys.push([el.querySelector(".hwt b").textContent,ks]);
+  app.querySelectorAll(".hw1w").forEach(function(wrap){
+    var pages=wrap.querySelectorAll(".wb.hw1");if(!pages.length)return;
+    var n=0,ks=[];
+    pages.forEach(function(el){
+      var ov=function(){return el.scrollHeight>el.clientHeight+1},secU=function(){el.querySelectorAll(".hwsec").forEach(function(sc){sc.style.display=sc.querySelector(".hwit:not(.hwhid)")?"":"none"})},g=0;
+      while(ov()&&g++<60){var its=[].slice.call(el.querySelectorAll(".hwit:not(.hwhid)"));if(!its.length)break;var mx=its.reduce(function(a,b){return +b.dataset.p>=+a.dataset.p?b:a});if(+mx.dataset.p<=0)break;mx.classList.add("hwhid");secU()}
+      [].slice.call(el.querySelectorAll(".hwit.hwhid")).sort(function(a,b){return a.dataset.p-b.dataset.p}).forEach(function(x){x.classList.remove("hwhid");secU();if(ov()){x.classList.add("hwhid");secU()}});
+      el.querySelectorAll(".hwit.hwhid").forEach(function(x){x.remove()});el.querySelectorAll(".hwsec").forEach(function(sc){if(!sc.querySelector(".hwit"))sc.remove()});
+      el.querySelectorAll(".hwsec .hwL").forEach(function(L,k){L.textContent="ABCDEFG"[k]});
+      el.querySelectorAll(".hwit").forEach(function(x){n++;var b=x.querySelector(".hwno");if(b)b.textContent=n;ks.push(n+". "+x.dataset.a)});
+    });
+    keys.push([pages[0].querySelector(".hwt b").textContent,ks]);
   });
   var ky=app.querySelector(".hwkey");if(ky)ky.innerHTML='<div class="shd"><span>🌳 Fluentree 맞춤 숙제</span><span>정답지 (원장님용)</span></div>'+keys.map(function(k){return '<div class="hwk"><b>'+esc(k[0])+'</b> '+k[1].map(esc).join(' &nbsp; ')+'</div>'}).join('');
 }
 function autoHwAll(){
-  var L=autoHwList(),h='<div class="noprint"><button class="x" id="bk">← 현황판</button>'+(typeof pdfBtn==="function"?pdfBtn():'')+'<p class="sub">최근 3일 안에 공부한 학생 '+L.length+'명 · <b>학생마다 딱 1장</b>, 틀린 단어와 틀린 문제 위주로 만들었어요. 마지막 장은 정답지예요.</p></div>';
+  var L=autoHwList(),h='<div class="noprint"><button class="x" id="bk">← 현황판</button>'+(typeof pdfBtn==="function"?pdfBtn():'')+'<p class="sub">최근 3일 안에 공부한 학생 '+L.length+'명 · <b>학생마다 2페이지(앞 단어 · 뒤 워크북)</b>라 양면 인쇄하면 1장이에요. 마지막은 정답지예요.</p></div>';
   if(!L.length)h+='<p class="sub">최근 3일 동안 받은 결과가 없어요. 학생들이 보낸 결과를 현황판에 붙여넣으면 숙제가 자동으로 만들어져요.</p>';
-  var nk=0;L.forEach(function(x){var D=hwData(x.n);if(!D)return;nk++;h+='<div class="hw1w" style="page-break-after:always">'+hwOne(D)+'</div>'});
+  var nk=0;L.forEach(function(x){var D=hwData(x.n);if(!D)return;nk++;h+='<div class="hw1w">'+hwOne(D)+'</div>'});
   if(nk)h+='<div class="hw1w"><div class="wb hwkey"></div></div>';
   app.innerHTML=h;$("bk").onclick=teacher;hwFit();
   if(L.length&&typeof bindPdf==="function")bindPdf("전체 숙제 "+day(new Date())+".pdf");
@@ -3286,15 +3291,12 @@ function hwAll(i){
   app.innerHTML=h;$("bk").onclick=teacher;bindPdf("숙제 "+UNITS[i].n+" "+day(new Date())+".pdf");
 }
 function studentHwPdf(n){
-  var rows=parseRows().filter(function(p){return p[1]===n});
-  if(!rows.length){toast(n+" 학생은 아직 결과가 없어요. 결과를 받으면 숙제가 자동으로 만들어져요");return teacherStudent(n)}
-  var d=rows.map(function(p){return p[2]}).sort().pop(),seen={},items=[];
-  rows.filter(function(p){return p[2]===d}).forEach(function(p){var ui=UNITS.findIndex(function(x){return x.n===p[3]});if(ui>=0&&!seen[ui]){seen[ui]=1;items.push({i:ui,sc:p[4],lm:p[7]?p[7].split(","):[]})}else{var gm=/^문법 (초등|중고) (\d+)장/.exec(p[3]);if(gm&&!seen[p[3]]){seen[p[3]]=1;var gk2=gm[1]==="초등"?"el":"mid",gi2=gcFind(gk2,p[3]);if(gi2>=0)items.push({gk:gk2,gi:gi2,sc:p[4]})}}});
-  if(!items.length){toast("최근 기록이 연습 모드라 단원 숙제가 없어요");return teacherStudent(n)}
-  var h='<div class="noprint"><button class="x" id="bk">← '+esc(n)+'</button>'+(typeof pdfBtn==="function"?pdfBtn():'')+'<p class="sub">'+esc(n)+' · '+esc(d)+'에 공부한 단원 '+items.length+'개 숙제</p></div>';
-  items.forEach(function(it){h+='<div style="page-break-after:always">'+(it.gk?gramSheetHtml(it.gk,it.gi,{n:n,d:d,sc:it.sc}):wbPage(it.i,{n:n,d:d,sc:it.sc,lm:it.lm}))+'</div>'});
-  app.innerHTML=h;$("bk").onclick=function(){teacherStudent(n)};
-  if(typeof bindPdf==="function"){bindPdf(n+" 숙제 "+d+".pdf");var b=$("pdf");if(b)setTimeout(function(){b.click()},60)}
+  var D=hwData(n);
+  if(!D){toast(n+" 학생은 아직 숙제로 만들 결과가 없어요");return teacherStudent(n)}
+  var h='<div class="noprint"><button class="x" id="bk">← '+esc(n)+'</button>'+(typeof pdfBtn==="function"?pdfBtn():'')+'<p class="sub">'+esc(n)+' · 앞면 단어 · 뒷면 워크북 2페이지 (양면 인쇄용). 마지막은 정답지예요.</p></div>';
+  h+='<div class="hw1w">'+hwOne(D)+'</div><div class="hw1w"><div class="wb hwkey"></div></div>';
+  app.innerHTML=h;$("bk").onclick=function(){teacherStudent(n)};hwFit();
+  if(typeof bindPdf==="function"){bindPdf(n+" 숙제 "+D.d+".pdf");var b=$("pdf");if(b)setTimeout(function(){b.click()},60)}
 }
 function teacherStudent(n){
   var rows=(S.t||[]).map(function(l){return l.split("|")}).filter(function(p){return p[1]===n}).sort(function(a,b){return a[2]<b[2]?1:-1});
