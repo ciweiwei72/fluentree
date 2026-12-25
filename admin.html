@@ -2891,23 +2891,63 @@ function planCheck(){if(!syncOn()||!S.lv||Date.now()<PLT)return;PLT=Date.now()+6
   },function(){PLT=Date.now()+20000})}
 /* ===== ☁️ 진도 자동 저장 (서버) ===== */
 var BK={t:0,busy:false,h:"",off:0,asked:false};
-function bakData(){var k={};Object.keys(S).forEach(function(x){if(["t","roster","pin","akey","q","bkT","ibT"].indexOf(x)<0)k[x]=S[x]});return JSON.stringify({v:1,s:k,r:rsAll()})}
+function bakData(){var k={};Object.keys(S).forEach(function(x){if(["t","roster","pin","akey","q","bkT","ibT","bkm","bkx","mixp"].indexOf(x)<0)k[x]=S[x]});return JSON.stringify({v:1,s:k,r:rsAll()})}
 function bakHash(d){var h=0;for(var i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))|0;return h+":"+d.length}
 function bakPush(o,cb){o=o||{};cb=cb||function(){};if(!syncOn()||!S.lv||BK.busy||(BK.ask&&!o.force)||(!o.now&&(Date.now()<BK.off||Date.now()-BK.t<45000)))return cb(null);
-  var d=bakData(),h=bakHash(d);if(!o.now&&h===BK.h)return cb(null);if(!S.bkT&&!S.xp&&!o.force)return bakAsk(cb);BK.busy=true;BK.t=Date.now();
-  api({action:"bakPut",name:S.name,pin:S.pin,xp:S.xp||0,data:d,force:o.force?1:0,_t:45000}).then(function(r){BK.busy=false;
-    if(r&&r.ok){BK.h=h;S.bkT=Date.now();save()}else if(r&&r.older)bakFound(r);else if(r&&/알 수 없는/.test(r.error||""))BK.off=Date.now()+6e5;cb(r||{})},function(){BK.busy=false;cb({err:1})})}
+  var d=bakData(),h=bakHash(d);if(!o.now&&h===BK.h)return cb(null);if(!S.bkT&&!S.xp&&!o.force)return bakAsk(cb);BK.busy=true;BK.t=Date.now();var xp0=S.xp||0;
+  api({action:"bakPut",name:S.name,pin:S.pin,xp:xp0,data:d,force:o.force?1:0,_t:45000}).then(function(r){BK.busy=false;
+    if(r&&r.ok){BK.h=h;S.bkT=Date.now();S.bkm=r.time;S.bkx=xp0;save()}else if(r&&r.older)bakFound(r);else if(r&&/알 수 없는/.test(r.error||""))BK.off=Date.now()+6e5;cb(r||{})},function(){BK.busy=false;cb({err:1})})}
 /* 새 폰·새 브라우저: 서버에 더 앞선 기록이 있는지 확인 */
-function bakAsk(cb){cb=cb||function(){};if(BK.asked)return cb(null);BK.asked=true;api({action:"bakGet",name:S.name,pin:S.pin}).then(function(r){if(r&&r.ok&&!r.none&&r.xp>(S.xp||0))bakFound(r);else if(r&&r.ok){S.bkT=1;save();bakPush({now:1})}else if(r&&/알 수 없는/.test(r.error||""))BK.off=Date.now()+6e5;cb(r)},function(){BK.asked=false;cb({err:1})})}
-function bakFound(r){if(BK.ask||BK.skip)return;if(document.body.classList.contains("ls")||document.querySelector(".ovl")){setTimeout(function(){if(syncOn())bakFound(r)},4000);return}BK.ask=true;
-  var d=document.createElement("div");d.className="ovl";d.innerHTML='<div class="ovc"><div class="ovm">'+mascot(96,"happy")+'</div><div class="ovt">☁️ 저장된 기록을 찾았어요!</div><div class="ovs"><b>'+esc(S.name)+'</b> 학생이 전에 공부한 기록이에요.<br>저장된 기록 <b>⭐ '+r.xp+'점</b> · '+esc(String(r.time).slice(5).replace("-","/"))+'<br>지금 이 폰 ⭐ '+(S.xp||0)+'점</div><button class="btn" id="bky">저장된 기록으로 이어 하기</button><button class="btn btn2" id="bkn" style="margin-top:8px">지금 폰 기록으로 계속하기</button><p id="bkm" class="sub" role="status" style="margin:8px 0 0"></p></div>';document.body.appendChild(d);
+function bakAsk(cb){cb=cb||function(){};if(BK.asked)return cb(null);BK.asked=true;api({action:"bakGet",name:S.name,pin:S.pin}).then(function(r){if(r&&r.ok&&!r.none&&(S.mixp||(S.bkm?(r.time!==S.bkm||r.xp!==S.bkx):(S.xp||0)>0&&r.xp<=(S.xp||0))))bakMerge();else if(r&&r.ok&&!r.none&&r.xp>(S.xp||0))bakFound(r);else if(r&&r.ok){S.bkT=S.bkT||1;delete S.mixp;save();bakPush({now:!S.bkm})}else if(r&&/알 수 없는/.test(r.error||""))BK.off=Date.now()+6e5;cb(r)},function(){BK.asked=false;cb({err:1})})}
+/* 다른 폰에서 저장한 기록과 합치기: 배운 것은 하나도 버리지 않음 */
+function bakMerge(){if(BK.mg)return;if(document.body.classList.contains("ls")||document.querySelector(".ovl")){setTimeout(function(){if(syncOn())bakMerge()},4000);return}
+  var nm=S.name;BK.mg=true;api({action:"bakGet",name:S.name,pin:S.pin,full:1,_t:45000}).then(function(x){BK.mg=false;if(S.name!==nm)return;var o=null;try{o=x&&x.ok&&JSON.parse(x.data)}catch(e){}if(!o||!o.s||typeof o.s.xp!=="number"){BK.asked=false;return}
+    if(document.body.classList.contains("ls")){setTimeout(function(){if(syncOn())bakMerge()},4000);return}
+    var n0=progN(S);bakUse(o);delete S.mixp;S.bkm=x.time;S.bkx=x.xp;save();BK.h="";if(progN(S)>n0)toast("☁️ 다른 폰에서 공부한 진도도 합쳤어요");bakPush({now:1});if($("hgo"))home()},function(){BK.mg=false;BK.asked=false})}
+function progN(o){return Object.keys(o.done||{}).length+Object.keys(o.gd||{}).length}
+function mixMap(a,b){var o={};[b||{},a||{}].forEach(function(m,j){Object.keys(m).forEach(function(k){o[k]=j&&typeof m[k]==="number"&&typeof o[k]==="number"?Math.max(m[k],o[k]):m[k]})});return o}
+var MIXDEV=["voice","mute","lecMute","big","slow","nofx","short","goal","nocards","nolock","inst","instX","srOk","nohearts","wl1"],MIXNEW=["lv","all","re","asg","hw","wq","sqw","dgq","dx","cu","cuBase","av","acc","th","last","streak","chest","nyg"];
+/* loc: 이 폰, srv: 서버. 숫자는 큰 쪽, 목록은 모두, 현재 상태는 더 최근에 공부한 쪽 */
+function mixS(loc,srv){var cb=UNITS.filter(function(u){return !u.cu}).length,N=(loc.last||"")>(srv.last||"")||((loc.last||"")===(srv.last||"")&&(loc.xp||0)>=(srv.xp||0))?loc:srv,O=N===loc?srv:loc,o={};
+  var same=JSON.stringify(N.cu||[])===JSON.stringify(O.cu||[]);
+  var idx=function(z,f){var a=z[f]||{},w={},base=z.cuBase!=null?z.cuBase:cb;Object.keys(a).forEach(function(k){if(isNaN(+k)){w[k]=a[k];return}var i=+k;if(i>=base){if(z===O&&!same)return;i=i-base+cb}w[i]=a[k]});return w};
+  Object.keys(O).concat(Object.keys(N)).forEach(function(k){var a=N[k],b=O[k];
+    if(MIXDEV.indexOf(k)>=0){o[k]=loc[k]!==undefined?loc[k]:srv[k];return}
+    if(a==null){o[k]=b;return}if(b==null||MIXNEW.indexOf(k)>=0){o[k]=a;return}
+    if(Array.isArray(a)){var se={};o[k]=(Array.isArray(b)?b:[]).concat(a).filter(function(x){var j=k==="sqm"?x[4]:JSON.stringify(x);if(se[j])return false;se[j]=1;return true});return}
+    o[k]=typeof a==="number"&&typeof b==="number"?Math.max(a,b):typeof a==="object"&&typeof b==="object"?mixMap(a,b):a});
+  ["cu","cuBase","re"].forEach(function(k){if(N[k]===undefined)delete o[k];else o[k]=N[k]});
+  o.done=mixMap(idx(N,"done"),idx(O,"done"));var l1=idx(N,"ld"),l2=idx(O,"ld");o.ld={};Object.keys(l1).concat(Object.keys(l2)).forEach(function(k){var x=l1[k]||"",y=l2[k]||"";o.ld[k]=x>y?x:y});
+  if(o.cu||o.cuBase!=null)o.cuBase=cb;
+  /* 한쪽에서 직접 공부한 것은 '건너뜀' 표시를 지움 */
+  var s1=idx(N,"skp"),s2=idx(O,"skp"),d1=idx(N,"done"),d2=idx(O,"done"),real=function(k,s,d,g){return !s[k]&&(k.charAt(0)==="g"?(g||{})[k.slice(1)]!=null:d[k]>0)};
+  o.skp={};Object.keys(mixMap(s1,s2)).forEach(function(k){if(!real(k,s1,d1,N.gd)&&!real(k,s2,d2,O.gd))o.skp[k]=1});
+  if(N.mw&&O.mw)Object.keys(N.mw).forEach(function(k){if(O.mw[k])o.mw[k]=O.mw[k].concat(N.mw[k]).filter(function(x,i,a){return a.indexOf(x)===i}).slice(-30)});
+  if(N.dx&&O.dx&&N.dx.d===O.dx.d)o.dx={d:N.dx.d,x:Math.max(N.dx.x||0,O.dx.x||0)};
+  o.days=(o.days||[]).slice().sort().slice(-90);if(o.sqm)o.sqm=o.sqm.slice(-40);
+  /* 두 폰의 출석을 이어서 연속 출석을 다시 셈 */
+  var c=0,d=o.last?new Date(o.last+"T12:00:00"):null;while(d&&o.days.indexOf(day(d))>=0){c++;d.setDate(d.getDate()-1)}o.streak=Math.max(N.streak||0,c);
+  return o}
+/* 한 폰에서 이름을 바꿀 때: 같은 사람이면 합치고, 다른 학생이면 따로 보관 */
+function whoAsk(old,cb){var d=document.createElement("div");d.className="ovl";d.innerHTML='<div class="ovc"><div class="ovm">'+mascot(92,"idle")+'</div><div class="ovt">누가 공부하나요?</div><div class="ovs">이 폰에는 <b>'+esc(old)+'</b>의 공부 기록이 있어요.<br><b>'+esc(old)+'</b>'+josa(old)+' <b>'+esc(S.name)+'</b>'+josa2(S.name)+' 같은 사람인가요?</div><button class="btn" id="wh1">같은 사람이에요<br><small>두 기록을 합쳐요</small></button><button class="btn btn2" id="wh2" style="margin-top:8px">다른 학생이에요<br><small>'+esc(old)+'의 기록은 따로 보관해요</small></button></div>';document.body.appendChild(d);
+  d.querySelector("#wh1").onclick=function(){d.remove();cb(true)};d.querySelector("#wh2").onclick=function(){d.remove();cb(false)}}
+function hasJong(w){var c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28>0:null}
+function josa(w){var j=hasJong(w);return j===null?"와(과)":j?"과":"와"}
+function josa2(w){var j=hasJong(w);return j===null?"은(는)":j?"은":"는"}
+function whoSwap(oldS){var P={};try{P=JSON.parse(localStorage.getItem("eng1u")||"{}")||{}}catch(e){}
+  P[oldS.name]={s:oldS,r:rsAll(),t:Date.now()};var me=P[S.name],nw={name:S.name,pin:S.pin,grp:S.grp,sp:S.sp};delete P[S.name];
+  var ks=Object.keys(P).sort(function(a,b){return (P[b].t||0)-(P[a].t||0)});ks.slice(8).forEach(function(k){delete P[k]});
+  var dv={};MIXDEV.forEach(function(k){if(S[k]!==undefined)dv[k]=S[k]});
+  try{localStorage.setItem("eng1u",JSON.stringify(P))}catch(e){toast("⚠️ 이 폰에 저장 공간이 모자라요");return false}
+  S=Object.assign({xp:0,streak:0,last:"",done:{},lv:"",all:false,best:{},days:[],miss:{},dx:{d:"",x:0},ld:{}},me?me.s:{},dv,nw);S.bkT=0;save();rsPut(me&&Array.isArray(me.r)?me.r:[]);location.reload();return true}
+function bakFound(r){if(S.bkm||S.mixp)return bakMerge();if(BK.ask||BK.skip)return;if(document.body.classList.contains("ls")||document.querySelector(".ovl")){setTimeout(function(){if(syncOn())bakFound(r)},4000);return}BK.ask=true;
+  var d=document.createElement("div");d.className="ovl";d.innerHTML='<div class="ovc"><div class="ovm">'+mascot(96,"happy")+'</div><div class="ovt">☁️ 저장된 기록을 찾았어요!</div><div class="ovs"><b>'+esc(S.name)+'</b> 학생이 전에 공부한 기록이에요.<br>저장된 기록 <b>⭐ '+r.xp+'점</b> · '+esc(String(r.time).slice(5).replace("-","/"))+'<br>지금 이 폰 ⭐ '+(S.xp||0)+'점</div><button class="btn" id="bky">저장된 기록과 합쳐서 이어 하기</button><button class="btn btn2" id="bkn" style="margin-top:8px">지금 폰 기록으로 계속하기</button><p id="bkm" class="sub" role="status" style="margin:8px 0 0"></p></div>';document.body.appendChild(d);
   var y=d.querySelector("#bky"),n=d.querySelector("#bkn"),m=d.querySelector("#bkm");
   y.onclick=function(){y.disabled=n.disabled=true;m.textContent="불러오는 중…";api({action:"bakGet",name:S.name,pin:S.pin,full:1,_t:45000}).then(function(x){var o=null;try{o=x&&x.ok&&JSON.parse(x.data)}catch(e){}if(!o||!o.s||typeof o.s.xp!=="number"){y.disabled=n.disabled=false;m.textContent="불러오지 못했어요. 다시 눌러 주세요.";return}
-      bakUse(o);d.remove();BK.ask=false;toast("✅ 기록을 불러왔어요. 이어서 공부해요!");home()},function(){y.disabled=n.disabled=false;m.textContent="인터넷 연결을 확인하고 다시 눌러 주세요."})};
+      bakUse(o);S.bkm=x.time;S.bkx=x.xp;save();BK.h="";d.remove();BK.ask=false;bakPush({now:1});toast("✅ 기록을 불러왔어요. 이어서 공부해요!");home()},function(){y.disabled=n.disabled=false;m.textContent="인터넷 연결을 확인하고 다시 눌러 주세요."})};
   n.onclick=function(){if(!n.dataset.c){n.dataset.c=1;n.textContent="정말요? 한 번 더 누르면 이 폰 기록이 저장돼요";return}d.remove();BK.ask=false;BK.skip=true;bakPush({now:1,force:1})}}
-function bakUse(o){var keep={name:S.name,pin:S.pin,grp:S.grp,q:S.q,sp:S.sp},cb=UNITS.filter(function(u){return !u.cu}).length;S=Object.assign({xp:0,streak:0,last:"",done:{},lv:"",all:false,best:{},days:[],miss:{},dx:{d:"",x:0},ld:{}},o.s,keep);
-  if(S.cuBase!=null&&S.cuBase!==cb){["done","ld"].forEach(function(f){var a=S[f]||{},w={};Object.keys(a).forEach(function(k){var i=+k;w[i>=S.cuBase?i-S.cuBase+cb:i]=a[k]});S[f]=w});S.cuBase=cb}
-  S.bkT=Date.now();save();if(Array.isArray(o.r))rsPut(o.r);if((S.cu||[]).length!==UNITS.length-cb)setTimeout(function(){location.reload()},600)}
+function bakUse(o){var keep={name:S.name,pin:S.pin,grp:S.grp,q:S.q,sp:S.sp},cb=UNITS.filter(function(u){return !u.cu}).length;["bkT","bkm","bkx"].forEach(function(k){delete o.s[k]});S=Object.assign({xp:0,streak:0,last:"",done:{},lv:"",all:false,best:{},days:[],miss:{},dx:{d:"",x:0},ld:{}},mixS(S,o.s),keep);
+  S.bkT=Date.now();save();if(Array.isArray(o.r)){var se={};rsPut(rsAll().concat(o.r).filter(function(z){if(!z||se[z.id])return false;se[z.id]=1;return true}).slice(0,4))}if((S.cu||[]).length!==UNITS.length-cb)setTimeout(function(){location.reload()},600)}
 document.addEventListener("visibilitychange",function(){if(document.hidden&&Date.now()-BK.t>15000){BK.t=0;bakPush()}});
 try{if(navigator.storage&&navigator.storage.persist&&MODE!=="teacher")navigator.storage.persist().catch(function(){})}catch(e){}
 function bakWhen(){if(!S.bkT||S.bkT<2)return "아직 저장 전 · 눌러서 저장";var d=new Date(S.bkT),p=function(n){return ("0"+n).slice(-2)};return (d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes())+"에 저장됨 · 눌러서 지금 저장"}
@@ -3062,7 +3102,7 @@ function home(){
   app.querySelectorAll("[data-bg]").forEach(function(b){b.onclick=function(){toast(b.dataset.bg)}});
   app.querySelectorAll("[data-hw]").forEach(function(b){b.onclick=function(){start(+b.dataset.hw)}});
   var rb=$("rb");if(rb)rb.onclick=function(){startUnit(UNITS[rd.i],rd.i)};
-  if(syncOn()){if(!S.bkT)bakAsk();else bakPush()}planCheck();bindHero();drawRoad();jdShow();bindPtori();chipAnim();
+  if(syncOn()){if(!BK.asked)bakAsk();else bakPush()}planCheck();bindHero();drawRoad();jdShow();bindPtori();chipAnim();
 }
 function review(){
   var all={};UNITS.forEach(function(u){u.w.forEach(function(w){all[w[0]]=w})});
@@ -3196,10 +3236,11 @@ function askName(msg){
     var b=$("ok");b.disabled=true;b.textContent="확인 중…";
     api({action:"join",name:v,pin:pin,group:grp}).then(function(r){
       if(r&&r.ok){
-        if(S.name&&S.name!==v){S.q=[]}
-        if(S.name!==r.name){S.bkT=0}BK.asked=false;BK.skip=false;BK.h="";BK.off=0;S.name=r.name;S.pin=pin;S.grp=r.group||grp;S.sp=r.total;
+        var old=S.name,oldS=old&&old!==r.name&&(S.xp>0||progN(S)>0)?JSON.parse(JSON.stringify(S)):null;if(S.name&&S.name!==v){S.q=[]}
+        if(S.name!==r.name){S.bkT=0;delete S.bkm;delete S.bkx}BK.asked=false;BK.skip=false;BK.h="";BK.off=0;S.name=r.name;S.pin=pin;S.grp=r.group||grp;S.sp=r.total;
         if(r.group&&GRPS.indexOf(r.group)<0)S.grp=grp;
-        save();toast(r.created?"🎉 환영해요, "+r.name+"!":"✅ 다시 만나서 반가워요, "+r.name);home();flushQ();
+        var go=function(){save();toast(r.created?"🎉 환영해요, "+r.name+"!":"✅ 다시 만나서 반가워요, "+r.name);home();flushQ()};
+        if(oldS)whoAsk(old,function(same){if(same){S.mixp=1;go()}else if(!whoSwap(oldS)){S.name=old;S.pin=oldS.pin;S.grp=oldS.grp;S.sp=oldS.sp;S.bkT=oldS.bkT;S.bkm=oldS.bkm;S.bkx=oldS.bkx;S.q=oldS.q;save();home()}});else go();
       }else{b.disabled=false;b.textContent="시작하기";m.textContent=(r&&r.error)||"잠시 후 다시 해 주세요."}
     },function(){b.disabled=false;b.textContent="시작하기";m.textContent="인터넷 연결을 확인하고 다시 눌러 주세요."});
   };
