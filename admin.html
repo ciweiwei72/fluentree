@@ -569,7 +569,7 @@ body.pdfmode .bkw{width:760px;box-sizing:border-box;padding:18px 20px}body.pdfmo
 .spi{font-size:29px;font-weight:800;min-height:52px;border-bottom:3px solid var(--line);margin:0 6px 12px;letter-spacing:1px;word-break:break-all}.spi u{display:inline-block;width:3px;height:29px;background:var(--pri);vertical-align:-4px;margin-left:2px;animation:spbl 1s steps(2) infinite}@keyframes spbl{50%{opacity:0}}
 .spv{display:grid;gap:6px;margin-bottom:10px}.spv button,.spd{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;cursor:pointer}.spv b,.spd b{flex:1 1 44%;font-size:18px;min-width:0;overflow-wrap:anywhere}.spv small,.spd small{margin:0!important;flex:1 1 36%;font-size:14.5px;color:var(--sub);min-width:0}.spv em,.spd em{font-style:normal;flex:0 0 auto}.spv span,.spd span{font-size:22px}.spd{margin-top:6px;cursor:default}.spd em{max-width:34%;overflow-wrap:anywhere;font-weight:700;font-size:15px}
 .spn{font-size:92px;font-weight:800;line-height:1.1;color:var(--pri)}.spn small{font-size:26px;color:var(--sub);margin-left:6px}
-#spp small,#sph2 small,#spt small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:2px}.sphw{padding:10px 14px}.sphw p{margin:3px 0 0;font-size:14.5px}.pnm{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px;font-size:20px}.pnm span{font-size:34px}.pnb{background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}.pnb canvas{display:block;touch-action:none;cursor:crosshair}.sps1 div{min-height:44px!important;font-size:15px}.sps1 u{min-height:30px!important;font-size:17px}.spx{width:100%;border-collapse:collapse;table-layout:fixed}.spx th,.spx td{border:1px solid #999;height:42px;padding:2px 6px;font-size:16px;overflow-wrap:anywhere}.spx th,.spx td.g{font-size:15px;word-break:normal}body:has(.kbx) .toast{bottom:auto;top:56px;pointer-events:none}.spx th{text-align:left;font-weight:700;line-height:1.15}.spx th small{display:block;font-size:11.5px;color:#666;font-weight:500}.spx td.g{color:#bbb;font-weight:600}
+#spp small,#sph2 small,#spt small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:2px}.sphw{padding:10px 14px}.sphw p{margin:3px 0 0;font-size:14.5px}.lvgo{min-height:68px}.lvgo small{display:block;font-size:13.5px;font-weight:600;opacity:.9;margin-top:2px}.lvt .big{display:none}.lvk{display:block;width:100%;margin-top:8px;padding:10px;font:inherit;font-size:16px;font-weight:700;color:var(--sub);background:none;border:0;cursor:pointer}.foot.ok .lvk,.foot.bad .lvk{display:none}.lvr{display:flex;align-items:center;gap:10px;margin-top:8px}.lvr b{flex:0 0 86px;font-size:15px}.lvr .rsb{flex:1;margin:0}.lvr span{flex:0 0 54px;font-size:14.5px;text-align:right}.frh{display:none!important}.frc ol{margin:8px 0 10px;padding-left:22px;line-height:1.7}.tdc.nw{border-color:var(--gold)}.pnm{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px;font-size:20px}.pnm span{font-size:34px}.pnb{background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}.pnb canvas{display:block;touch-action:none;cursor:crosshair}.sps1 div{min-height:44px!important;font-size:15px}.sps1 u{min-height:30px!important;font-size:17px}.spx{width:100%;border-collapse:collapse;table-layout:fixed}.spx th,.spx td{border:1px solid #999;height:42px;padding:2px 6px;font-size:16px;overflow-wrap:anywhere}.spx th,.spx td.g{font-size:15px;word-break:normal}body:has(.kbx) .toast{bottom:auto;top:56px;pointer-events:none}.spx th{text-align:left;font-weight:700;line-height:1.15}.spx th small{display:block;font-size:11.5px;color:#666;font-weight:500}.spx td.g{color:#bbb;font-weight:600}
 @media (max-height:700px){.kbx button{height:42px}.spe{font-size:34px}.spm{margin-bottom:6px}}@media (prefers-reduced-motion:reduce){.spw *,.spw,.spi u,.kbx button{animation:none!important}}
 .bkp.bk5{grid-template-columns:repeat(6,1fr)}.bk5 button{grid-column:span 2}.bk5 button:nth-child(n+4){grid-column:span 3}.bkp.bk3{grid-template-columns:repeat(3,1fr)}.bka2{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.bka2 span{font-size:13px;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--bg)}.bka2 .ok{border-color:var(--pri);background:var(--ok)}
 .flst{margin-bottom:12px}
@@ -2444,7 +2444,7 @@ function wcPage(){
   app.querySelectorAll("[data-wg]").forEach(function(b){b.onclick=function(){var k=b.dataset.wg;S.wcr=S.wcr||{};if(S.wcr[k])return;S.wcr[k]=1;S.coins=(S.coins||0)+WC.gift[k];var st=null;if(k==="30"){S.stk=S.stk||[];var nw=STICKERS.filter(function(x){return S.stk.indexOf(x)<0});st=nw.length?nw[Math.floor(Math.random()*nw.length)]:null;if(st)S.stk.push(st)}save();sfx("win");confetti();if(k==="30")fxFire(6);toast("🪙 +"+WC.gift[k]+(st?" · "+st+" 스티커":"")+" 받았어요!");setTimeout(function(){if(app.querySelector(".wcm"))wcPage()},900)}});
 }
 /* 원장: 학생별 몇 칸 올랐는지 */
-function wcBox(ks){if(!wcOn()||!ks.length)return '';var L=ks.map(function(k){return {n:k,c:wcCnt((S.t||[]).map(function(l){return l.split("|")}).filter(function(p){return p[1]===k&&!/중단|하트 소진|^강의퀴즈/.test(p[3])}).map(function(p){return p[2]}))}}).sort(function(a,b){return b.c-a.c||(a.n<b.n?-1:1)});
+function wcBox(ks){if(!wcOn()||!ks.length)return '';var L=ks.map(function(k){return {n:k,c:wcCnt((S.t||[]).map(function(l){return l.split("|")}).filter(function(p){return p[1]===k&&!/중단|하트 소진|^강의퀴즈|^레벨 평가/.test(p[3])}).map(function(p){return p[2]}))}}).sort(function(a,b){return b.c-a.c||(a.n<b.n?-1:1)});
   return '<div class="tdb"><div class="tdh"><b>🏔️ 겨울방학 눈산 오르기</b><span>~2/28 · 30칸</span></div>'+L.map(function(o){return '<div class="wcr"><b>'+esc(o.n)+'</b><div class="rsb"><i style="width:'+(o.c/30*100)+'%"></i></div><em>'+o.c+'칸</em></div>'}).join('')+'<button class="btn btn2" id="wck" style="margin-top:10px">📋 겨울방학 안내문 복사</button></div>'}
 function bindWc(){var b=$("wck");if(b)b.onclick=function(){cpT("[ESL어학원]\n🏔️ 겨울방학 눈산 오르기를 시작해요!\n\n📅 12월 26일 ~ 2월 28일\n✅ Fluentree로 하루 레슨 하나를 끝내면 산을 한 칸 올라가요.\n🎁 5칸마다 코인 선물, 30칸을 오르면 꼭대기 특별 스티커!\n\n하루 20분, 방학에도 영어 감각을 이어 갈 수 있게 응원해 주세요.\n👉 "+APP_URL,b)}}
 
@@ -2993,7 +2993,7 @@ function hwCode(){
   $("hok").onclick=function(){if(setHw(parseHw($("hc").value))){toast("📌 숙제를 받았어요!");home()}else $("hm2").textContent="코드를 다시 확인해 주세요"};
 }
 var HS=[];
-function shareBox(){var dw=DAYS[new Date().getDay()];return '<h2>📲 단톡방에 보낼 메시지</h2><p class="sub">누르면 복사돼요. 카톡에 붙여넣기만 하세요.</p><div class="row2" style="margin-bottom:12px"><button class="btn" id="sh2">'+dw.ic+' 오늘의 공지</button><button class="btn btn2" id="sh1">앱 초대</button></div><textarea id="shm" rows="6" readonly style="display:none;width:100%;margin:-4px 0 12px;font:inherit;font-size:14px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></textarea>'}
+function shareBox(){var dw=DAYS[new Date().getDay()];return '<h2>📲 단톡방에 보낼 메시지</h2><p class="sub">누르면 복사돼요. 카톡에 붙여넣기만 하세요.</p><div class="row2" style="margin-bottom:12px"><button class="btn" id="sh2">'+dw.ic+' 오늘의 공지</button><button class="btn btn2" id="sh1">📨 시작 안내</button></div><textarea id="shm" rows="6" readonly style="display:none;width:100%;margin:-4px 0 12px;font:inherit;font-size:14px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></textarea>'}
 function dailyNotice(){var d=new Date(),dw=DAYS[d.getDay()],nx=DAYS[(d.getDay()+1)%7];return "[Fluentree] 🌳 "+(d.getMonth()+1)+"/"+d.getDate()+" 오늘은 "+dw.ic+" "+dw.n+"!\n"+dw.d+"\n① 앱 열기: "+APP_URL+"\n② 학습 길에서 '시작!' 표시된 곳 누르기\n③ 끝나면 [📋 결과 복사] → 여기에 붙여넣기\n내일은 "+nx.ic+" "+nx.n+"이에요."}
 function copyMsg(t,btn){
   var ta=$("shm");ta.style.display="block";ta.value=t;
@@ -3001,7 +3001,7 @@ function copyMsg(t,btn){
   try{navigator.clipboard.writeText(t).then(function(){btn.textContent="✅ 복사됨! 카톡·문자에 붙여넣기"},sel)}catch(e){sel()}
 }
 function bindShare(){
-  $("sh1").onclick=function(){copyMsg("[Fluentree] 🌳\n영어 공부 앱이에요. 크롬이나 사파리로 열어 주세요.\n"+APP_URL+"\n처음 열면 이름을 쓰고 레벨을 골라요.",this)};
+  $("sh1").onclick=function(){copyMsg("[ESL어학원] 🌳 Fluentree 시작 안내\n\n① 아래 주소를 눌러요\n"+APP_URL+"\n② 카톡 안에서 열리면 [크롬(사파리)로 열기]를 눌러요\n③ 아이 이름과 숫자 비밀번호(4~6자리)를 쓰고 [처음이에요]를 눌러요\n④ [레벨 평가로 시작하기]를 눌러 레벨을 정해요 (3분 안팎)\n⑤ [레슨 시작]을 눌러 하루 20분쯤 공부해요\n\n📌 비밀번호는 꼭 적어 두세요. 폰을 바꿔도 같은 이름과 비밀번호로 이어서 할 수 있어요.\n궁금한 점은 언제든 연락 주세요. ☎ 010-6365-4004",this)};
   $("sh2").onclick=function(){copyMsg(dailyNotice(),this)};
 }
 var S={xp:0,streak:0,last:"",done:{},lv:"",all:false,best:{},days:[],miss:{},dx:{d:"",x:0},ld:{}};
@@ -3309,7 +3309,10 @@ function tierSeq(t){
 function itKey(it){return it.u!=null?"u:"+UNITS[it.u].n:it.g?"g:"+it.g.ck+":"+it.g.ci:""}
 function itLabel(t,it){if(it.u!=null){var u=UNITS[it.u];return (u.cu?"":(builtinUnits(t).indexOf(it.u)+1)+"과 ")+u.n}return "문법 "+GCOURSE[it.g.ck][it.g.ci].t}
 function itNeed(it){return !it.x&&(!itDone(it)||!!(S.re&&S.re[itKey(it)]))}
-function posNow(){var it=tierSeq(S.lv).filter(itNeed)[0];return it?itLabel(S.lv,it):"모두 끝냄"}
+function posNow(){var it=tierSeq(S.lv).filter(itNeed)[0],t=it?itLabel(S.lv,it):"모두 끝냄",r=rsGet();return t.slice(0,30)+(r&&r.d===day(new Date())&&r.CU&&r.Q?" ⏸"+String(r.CU.n||"").slice(0,14)+" "+r.qi+"/"+r.Q.length:"")}
+function stopOk(){var n=Q.slice(0,qi).filter(function(q){return !q.again&&["say","sayd","story","sents"].indexOf(q.k)<0}).length;return "✓"+score+"/"+n}
+/* 레슨 중에 앱을 닫거나 다른 앱으로 가면, 어디까지 했는지만 원장 앱에 남겨요 */
+var HPG=0;document.addEventListener("visibilitychange",function(){if(!document.hidden||T||!syncOn()||!S.lv||!CU||qi<1||!document.body.classList.contains("ls")||Date.now()-HPG<6e4)return;HPG=Date.now();try{api({action:"plan",name:S.name,pin:S.pin,lv:S.lv,at:posNow(),_ka:1}).then(function(){},function(){})}catch(e){}});
 function planApply(pl){if(/^b:/.test(pl.key||""))return planBook(pl);if(/^[sp]:/.test(pl.key||""))return splPlan(pl);if(TIERS.indexOf(pl.lv)<1)return false;var q=tierSeq(pl.lv),at=-1,td=day(new Date());q.forEach(function(it,j){if(at<0&&!it.x&&itKey(it)===pl.key)at=j});if(at<0)return false;
   S.lv=pl.lv;S.all=false;S.skp=S.skp||{};S.ld=S.ld||{};S.gd=S.gd||{};S.re={};
   q.slice(0,at).forEach(function(it){if(it.x||itDone(it))return;if(it.u!=null){if(UNITS[it.u].cu)return;S.done[it.u]=1;S.skp[it.u]=1}else{var g=it.g.ck+"|"+it.g.ci;S.gd[g]=0;S.skp["g"+g]=1}});
@@ -3511,7 +3514,7 @@ function rosRepTab(c){
 
 /* ===== 🪪 내 정보 (학생) — 2026-12-25 : 생년월일 · 주소 · 부모님 번호를 학생이 직접 입력 ===== */
 var MI_GR=["초1","초2","초3","초4","초5","초6","중1","중2","중3","고1","고2","고3"];
-function infoCard(){if(MODE==="teacher"||!syncOn()||S.pinfo)return "";if(S.pinfoX&&Date.now()-S.pinfoX<2592e5)return "";
+function infoCard(){if(MODE==="teacher"||!syncOn()||S.pinfo||(S.days||[]).length<3)return "";if(S.pinfoX&&Date.now()-S.pinfoX<2592e5)return "";
   return '<div class="goal" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:28px">🪪</span><div style="flex:1;min-width:150px"><b>내 정보를 써 주세요</b><div class="sub" style="margin:2px 0 0;font-size:13px">생년월일 · 주소 · 부모님 번호 (원장님만 봐요)</div></div><button class="tag" onclick="myInfoPage()">쓰기</button><button class="tag" onclick="S.pinfoX=Date.now();save();this.parentNode.remove()">나중에</button></div>'}
 function myInfoPage(){
   app.classList.remove("still");
@@ -3542,12 +3545,12 @@ function stuPage(){
   api({action:"stuList",adminKey:S.akey}).then(function(r){var b=$("stb");if(!b)return;if(!r||!r.ok){if(r&&/알 수 없는/.test(r.error||""))return stuGuide(b);b.innerHTML='<p class="sub">⚠️ '+esc((r&&r.error)||"불러오지 못했어요.")+'</p>';return}STU=r;stuDraw(b)},function(){var b=$("stb");if(b)b.innerHTML='<p class="sub">📶 인터넷 연결을 확인하고 다시 열어 주세요.</p>'})}
 /* 현황판: 서버 코드가 최신인지 자동으로 알려 줌 */
 var SVC={t:0,h:""};
-function svBanner(){var b=$("svb");if(!b||!S.akey||!SYNC_URL)return;var put=function(){var x=$("svb");if(!x)return;x.innerHTML=SVC.h;var g=$("svgo");if(g)g.onclick=function(){app.innerHTML='<button class="x" id="bk">← 현황판</button><h1>🔧 서버 코드 바꾸기</h1><div id="stb"></div>';$("bk").onclick=function(){SVC.t=0;teacher()};stuGuide($("stb"));window.scrollTo(0,0)}};
+function svBanner(){var b=$("svb");if(!b||!S.akey||!SYNC_URL)return;var put=function(){var x=$("svb");if(!x)return;x.innerHTML=SVC.h;todSt();var g=$("svgo");if(g)g.onclick=function(){app.innerHTML='<button class="x" id="bk">← 현황판</button><h1>🔧 서버 코드 바꾸기</h1><div id="stb"></div>';$("bk").onclick=function(){SVC.t=0;teacher()};stuGuide($("stb"));window.scrollTo(0,0)}};
   if(Date.now()-SVC.t<120000){put();return}
   api({action:"stuList",adminKey:S.akey}).then(function(r){var old=r&&!r.ok&&/알 수 없는/.test(r.error||""),L=r&&r.ok?r.students||[]:[];if(r&&r.ok&&(!r.ros||(L.length&&L[0].bak===undefined)))old=true;
     if(old)SVC.h='<div class="svw"><b>⚠️ 서버 코드를 아직 안 바꿨어요</b><p>그래서 <b>진도 자동 저장 · 진도 지정 · 원생 삭제 · 원생 명부 · 학생 내 정보</b> 중 일부가 꺼져 있을 수 있어요. 학생이 폰이나 브라우저를 바꾸면 기록이 사라질 수 있어요.</p><button class="btn" id="svgo">바꾸는 방법 보기 (약 3분)</button></div>';
     else if(r&&r.ok){var k=L.filter(function(s){return s.bak}).length;SVC.h='<p class="svk">✅ 서버 최신 · ☁️ 진도 저장 '+k+' / '+L.length+'명'+(k<L.length?' <small>(나머지는 앱을 한 번 열면 저장돼요)</small>':'')+'</p>'}
-    else return;SVC.t=Date.now();put()},function(){})}
+    else return;if(r&&r.ok){BKA.st=r;BKA.t=Date.now()}SVC.t=Date.now();put()},function(){})}
 function stuGuide(b){b.innerHTML='<div class="stg0"><b>서버 코드를 한 번만 바꿔 주세요</b><p>진도 자동 저장, 진도 지정, 원생 삭제, 원생 명부, 학생 내 정보는 구글 시트 쪽 코드가 새 것이어야 돼요.</p><ol><li>아래 버튼으로 코드를 복사해요.</li><li>구글 시트 "Fluentree 기록" → 확장 프로그램 → Apps Script를 열어요. <small>(메뉴가 안 보이면 크롬 ⋮ → 데스크톱 사이트)</small></li><li>왼쪽에서 <b>상금</b> 파일을 누르고, 내용을 모두 지운 뒤 붙여넣고 저장(💾)해요. <small>다른 파일은 그대로 두세요.</small></li><li>오른쪽 위 <b>배포 → 배포 관리 → ✏️ → 버전: 새 버전 → 배포</b>를 눌러요. <small>"새 배포"는 누르지 마세요. 주소가 바뀌어요.</small></li><li>이 화면을 다시 열면 끝이에요.</li></ol></div>'+(GASSRC?'<button class="btn" id="gsc">📋 서버 코드 복사</button><textarea id="gst" readonly rows="5" style="display:none;width:100%;margin-top:8px;font-size:12px"></textarea>':'');
   var g=$("gsc");if(g)g.onclick=function(){var ok=function(){g.textContent="✅ 복사됐어요! 상금 파일에 붙여넣으세요"},no=function(){var t=$("gst");t.style.display="block";t.value=GASSRC;t.focus();t.select();g.textContent="아래 글을 모두 선택해 복사해 주세요"};try{navigator.clipboard.writeText(GASSRC).then(ok,no)}catch(e){no()}}}
 function stuDraw(b){var L=STU.students.slice().sort(function(a,z){return a.name<z.name?-1:1}),K=STU.kept||[],td=day(new Date());
@@ -3751,39 +3754,50 @@ function settings(){
 }
 
 var T=false,TS=[0,0,0],TIERS=["유치","초등 저","초등 고","중등","고등(수능)"];
-function pickLv(){
-  var h='<h1>레벨을 선택하세요</h1><p class="sub">잘 모르면 레벨 테스트(단어+문장 15문제)로 정해요.</p>';
+function pickLv(){var nw=!S.lv;
+  var h='<h1>'+(nw?'어디서부터 시작할까요?':'레벨을 선택하세요')+'</h1><p class="sub">'+(nw?'레벨 평가로 딱 맞는 곳을 찾아 줄게요. 쉬운 문제부터 나와요.':'잘 모르면 레벨 평가로 정해요.')+'</p>';
+  h+='<button class="btn lvgo" id="tst">📝 레벨 평가로 시작하기<small>추천 · 5~20문제 · 3분 안팎</small></button><p class="sub" style="margin:16px 0 8px">레벨을 이미 알고 있다면 골라도 돼요.</p>';
   TIERS.forEach(function(t,i){if(MODE!=="teacher"&&t==="유치")return;h+='<button class="unit" data-l="'+t+'"><div class="e">'+['🌱','🌿','🌳','🎓','🏆'][i]+'</div><div><b>'+t+'</b><span>'+['기초 단어','쉬운 문장','문장 확장','중학 어휘·문장','수능 필수 어휘'][i]+'</span></div></button>'});
-  h+='<button class="btn" id="tst" style="margin-top:8px">📝 레벨 테스트 시작</button>';
-  app.innerHTML=h;
+  app.innerHTML=h;window.scrollTo(0,0);
   app.querySelectorAll(".unit").forEach(function(b){b.onclick=function(){S.lv=b.dataset.l;S.all=false;save();home()}});
   $("tst").onclick=startTest;
 }
-function startTest(){
-  T=true;TS=[0,0,0,0,0];Q=[];qi=0;score=0;CU=null;
-  TIERS.forEach(function(t,i){
-    if(MODE!=="teacher"&&i===0){TS[0]=3;return}
-    var pool=[],us=[];UNITS.forEach(function(u){if(u.t===t){pool=pool.concat(u.w);us.push(u)}});
-    sh(pool).slice(0,2).forEach(function(w){Q.push({k:"word",w:w,pool:pool,tier:i})});
-    var x;if(GRAM[i])x={k:"gram",g:sh(GRAM[i])[0]};else{var u=sh(us)[0];x=mkFill(u,sh(u.s)[0])}
-    x.tier=i;Q.push(x);
-  });show();
-}
+var LVT=1,LVN=5,LVP=4;
+function lvQs(i){var us=sh(UNITS.filter(function(u){return u.t===TIERS[i]&&!u.cu})),pool=[],O=[];us.forEach(function(u){pool=pool.concat(u.w)});
+  us.slice(0,3).forEach(function(u,k){O.push({k:k===1?"rword":"word",w:sh(u.w)[0],pool:pool})});
+  O.push(mkFill(us[3],sh(us[3].s)[0]));O.push(GRAM[i]&&GRAM[i].length?{k:"gram",g:sh(GRAM[i])[0]}:mkFill(us[4],sh(us[4].s)[0]));
+  O.forEach(function(q){q.tier=i;q.st="📝 레벨 평가 · "+i+"단계"});return O}
+function startTest(){T=true;LVT=1;TS=[0,0,0,0,0];Q=lvQs(1);qi=0;score=0;CU=null;U=-9;show()}
 function testDone(){
-  T=false;var l=0;while(l<4&&TS[l]>=2)l++;
-  S.lv=TIERS[l];S.all=false;save();
-  try{var tc=TS.reduce(function(a,b){return a+b},0)-(MODE!=="teacher"?3:0);syncSubmit("레벨 평가 → "+S.lv,S.lv,tc,Q.length,[],S.xp,S.streak)}catch(e){}
-  app.innerHTML='<div class="res"><div class="big">📍</div><h1>추천 레벨: '+S.lv+'</h1><p class="sub">정답 '+(TS.reduce(function(a,b){return a+b},0)-(MODE!=="teacher"?3:0))+' / '+Q.length+' · 홈에서 언제든 바꿀 수 있어요</p></div><div class="foot"><div><button class="btn" id="hm">레슨 시작</button></div></div>';
-  $("hm").onclick=home;
+  if(TS[LVT]>=LVP&&LVT<4){LVT++;Q=Q.concat(lvQs(LVT));return show()}
+  T=false;document.body.classList.remove("lvt","ls");S.lv=TIERS[LVT];S.all=false;save();var tc=TS.reduce(function(a,b){return a+b},0);
+  try{syncSubmit("레벨 평가 → "+S.lv,S.lv,tc,Q.length,[],S.xp,S.streak)}catch(e){}sfx("win");confetti();
+  var h='<div class="res"><div class="resm">'+mascot(108,"happy")+'</div><h1>'+esc(S.lv)+'부터 시작해요!</h1><p class="sub">'+Q.length+'문제 중 '+tc+'개를 맞혔어요.</p><div class="kdb">';
+  for(var i=1;i<=LVT;i++)h+='<div class="lvr"><b>'+TIERS[i]+'</b><div class="rsb"><i style="width:'+TS[i]/LVN*100+'%"></i></div><span>'+TS[i]+'/'+LVN+(TS[i]>=LVP?' ✅':'')+'</span></div>';
+  app.innerHTML=h+'</div><p class="sub" style="text-align:center">너무 쉽거나 어려우면 설정에서 언제든 바꿀 수 있어요.</p></div><div class="foot"><div><button class="btn" id="hm">시작하기 ▶</button><button class="btn btn2" id="lvc" style="margin-top:8px">레벨 직접 고르기</button></div></div>';
+  window.scrollTo(0,0);$("hm").onclick=home;$("lvc").onclick=pickLv;
 }
 var LAST="";
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+/* 처음 온 학생은 레슨 하나를 끝낼 때까지 할 일만 보여 줘요 */
+function isFresh(){return MODE!=="teacher"&&!S.hmall&&(S.xp||0)<150&&!Object.keys(S.done||{}).length&&!(S.days||[]).length}
+var home1=home;home=function(){home1();var g=app.querySelector(".gmr");if(!g)return;
+  if(!isFresh()){if(S.hmfr===1){S.hmfr=2;save();setTimeout(function(){toast("🎉 놀이 · 스펠 · 원어민 교실이 열렸어요!")},900)}return}
+  if(!S.hmfr){S.hmfr=1;save()}var H=app.querySelector(".hero"),e=H&&H.nextElementSibling;if(!H)return;
+  while(e&&!e.classList.contains("pth")&&!e.querySelector(".pn,.path")&&!/part|path/i.test(e.className)){if(!/bhwc|\bhw\b|instc|chestb/.test(e.className))e.classList.add("frh");e=e.nextElementSibling}
+  var d=document.createElement("div");d.className="goal frc";d.innerHTML='<b>🌱 오늘은 이것만 하면 돼요!</b><ol><li><b>레슨 시작</b>을 눌러요</li><li>단어와 뜻을 먼저 보고 문제를 풀어요 (약 20분)</li><li>끝나면 놀이 · 스펠 · 원어민 교실이 열려요</li></ol><button class="tag" id="frall">지금 모두 보기</button>';H.after(d);
+  $("frall").onclick=function(){S.hmall=1;save();home()}};
+/* 카카오톡 안에서 처음 열면 크롬·사파리로 옮겨 줘요 (카톡 안에서는 기록이 따로 저장되고 마이크가 잘 안 돼요) */
+function kkUrl(){return "kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)}
+function kkGate(){var b=isIOS()?"사파리":"크롬";app.innerHTML='<div class="res"><div class="resm">'+mascot(108,"happy")+'</div><h1>'+b+'로 열어 주세요</h1><p class="sub">지금은 카카오톡 안에서 열려 있어요. '+b+'로 열어야 공부한 기록이 잘 남고 말하기 연습도 돼요.</p><button class="btn" id="kkg">🌐 '+b+'로 열기</button><div class="kdb" style="margin-top:14px"><b>버튼이 안 되면</b><p style="margin:6px 0 0">화면 구석의 <b>⋮</b> 또는 <b>공유</b> 버튼 → <b>다른 브라우저로 열기</b>를 눌러요.</p></div><button class="tag" id="kkn" style="margin-top:14px">그냥 여기서 할래요</button></div>';
+  $("kkg").onclick=function(){location.href=kkUrl()};$("kkn").onclick=function(){KKS=1;askName()}}
+var KKS=0,askName1=askName;askName=function(m){if(!m&&!KKS&&!S.name&&MODE!=="teacher"&&isKakao())return kkGate();return askName1(m)};
 /* ===== 서버 연동 (구글 시트) ===== */
 var T0=0,GRPS=["초등 저","초등 고","중등","고등"],AUTOPULL=false;
 function api(p){
-  var to=p._t||20000;if(p._t)delete p._t;
+  var to=p._t||20000,ka=!!p._ka;delete p._t;delete p._ka;
   var ctl=(typeof AbortController!=="undefined")?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort()},to):null;
-  return fetch(SYNC_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p),signal:ctl?ctl.signal:undefined})
+  return fetch(SYNC_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p),keepalive:ka,signal:ctl?ctl.signal:undefined})
     .then(function(r){if(tm)clearTimeout(tm);return r.json()});
 }
 function syncOn(){return !!SYNC_URL&&MODE!=="teacher"&&S.name&&S.pin}
@@ -3810,7 +3824,7 @@ function syncSubmit(title,level,correct,total,miss,xpNow,streakNow){
 }
 function askName(msg){
   var L='width:100%;padding:14px;font:inherit;font-size:18px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);margin-bottom:10px';
-  var h='<div class="brand" style="font-size:30px;margin:20px 0 14px">🌳 Fluentree</div><h1>'+(SYNC_URL?'이름과 비밀번호':'이름을 알려 주세요')+'</h1><p class="sub">'+(SYNC_URL?'이름은 랭킹에 보여요. 별명이나 이름만 써도 돼요. 비밀번호는 숫자 4~6자리, 잊어버리지 않게 기억하세요.':'선생님께 결과를 보낼 때 쓰여요.')+'</p>';
+  var h='<div class="brand" style="font-size:30px;margin:20px 0 14px">🌳 Fluentree</div><h1>'+(SYNC_URL?'이름과 비밀번호':'이름을 알려 주세요')+'</h1><p class="sub">'+(SYNC_URL?'학원에서 부르는 이름을 써 주세요. (랭킹에 보여요) 비밀번호는 숫자 4~6자리로 정하고 꼭 기억하세요.':'선생님께 결과를 보낼 때 쓰여요.')+'</p>';
   h+='<input id="nm" maxlength="12" placeholder="이름 (예: 민준)" value="'+esc(S.name||"")+'" style="'+L+'">';
   if(SYNC_URL){
     h+='<input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="비밀번호 (숫자 4~6자리)" style="'+L+'">';
@@ -3984,10 +3998,12 @@ function importText(t){
   return {add:add,dup:dup};
 }
 /* ===== 📣 오늘 공부 현황 (원장) ===== */
+/* 끝낸 레슨으로 세지 않는 기록 */
+var NOTL=/ · (중단|하트 소진) \(|^레벨 평가/;
 function todayBox(m,ks){
   if(!ks.length)return '';var td=day(new Date()),dn=[],nd=[],wk=weekStartStr();
   var yd=new Date();yd.setDate(yd.getDate()-1);yd=day(yd);
-  ks.forEach(function(k){var c=0,days={},stk=0,ly=false;(S.t||[]).forEach(function(l){var p=l.split("|");if(p[1]!==k)return;if(p[2]===td)c++;if(p[2]>=wk)days[p[2]]=1;if(p[2]===yd){ly=true;stk=Math.max(stk,+p[6]||0)}});var o={n:k,c:c,w:Object.keys(days).length,risk:!c&&ly&&stk>=2?stk:0};(c?dn:nd).push(o)});
+  ks.forEach(function(k){var c=0,days={},stk=0,ly=false;(S.t||[]).forEach(function(l){var p=l.split("|");if(p[1]!==k||NOTL.test(p[3]||""))return;if(p[2]===td)c++;if(p[2]>=wk)days[p[2]]=1;if(p[2]===yd){ly=true;stk=Math.max(stk,+p[6]||0)}});var o={n:k,c:c,w:Object.keys(days).length,risk:!c&&ly&&stk>=2?stk:0};(c?dn:nd).push(o)});
   nd.sort(function(a,b){return b.risk-a.risk});
   var h='<div class="tdb"><div class="tdh"><b>📣 오늘 공부 현황</b><span>'+(new Date().getMonth()+1)+'/'+new Date().getDate()+' · '+dn.length+'/'+ks.length+'명 완료</span></div><div class="tdbar"><i style="width:'+Math.round(dn.length/ks.length*100)+'%"></i></div>';
   h+=wkChart(ks);
@@ -3997,8 +4013,11 @@ function todayBox(m,ks){
   TDK={dn:dn,nd:nd};return h;
 }
 var TDK=null;
+/* 아직 안 끝낸 학생이 앱을 열긴 했는지, 어디서 멈췄는지 */
+function todSt(){var L=(BKA.st||{}).students||[],td=day(new Date());app.querySelectorAll("[data-cheer]").forEach(function(b){var s=L.filter(function(x){return x.name===b.dataset.cheer})[0],e=b.querySelector("em");if(!s||!e||b.classList.contains("rk"))return;var p=s.plan||{},sn=String(p.seen||""),m=/⏸(.+)$/.exec(p.now||"");
+  if(sn.slice(0,10)===td)e.textContent=m?"⏸ "+m[1]+"에서 멈춤":"👀 오늘 열어 봤어요";else if(!sn&&!s.count)e.textContent="앱을 아직 안 열었어요";else if(!s.count)e.textContent=(sn?sn.slice(5,10).replace("-","/")+" 열어 봄 · ":"")+"첫 레슨 전";b.classList.toggle("nw",!s.count)})}
 function wkChart(ks){var wk=weekStartStr(),d0=new Date(wk+"T12:00:00"),cols=[],td=day(new Date()),mx=Math.max(1,ks.length);
-  for(var i=0;i<7;i++){var x=new Date(d0);x.setDate(d0.getDate()+i);var ds=day(x),st={},ln=0;(S.t||[]).forEach(function(l){var p=l.split("|");if(p[2]===ds&&ks.indexOf(p[1])>=0){st[p[1]]=1;ln++}});cols.push({d:"월화수목금토일"[i],n:Object.keys(st).length,l:ln,f:ds>td,t:ds===td})}
+  for(var i=0;i<7;i++){var x=new Date(d0);x.setDate(d0.getDate()+i);var ds=day(x),st={},ln=0;(S.t||[]).forEach(function(l){var p=l.split("|");if(p[2]===ds&&ks.indexOf(p[1])>=0&&!NOTL.test(p[3]||"")){st[p[1]]=1;ln++}});cols.push({d:"월화수목금토일"[i],n:Object.keys(st).length,l:ln,f:ds>td,t:ds===td})}
   return '<div class="wkc">'+cols.map(function(c){return '<div class="wkb'+(c.t?' t':'')+(c.f?' f':'')+'"><em>'+(c.f?'':c.n)+'</em><i style="height:'+(c.f?0:Math.max(4,c.n/mx*100))+'%"></i><span>'+c.d+'</span></div>'}).join('')+'</div><p class="sub" style="margin:2px 0 8px;font-size:12px">이번 주 날짜별 공부한 학생 수</p>'}
 function weekStartStr(){var d=new Date(),u=(d.getDay()+6)%7;d.setDate(d.getDate()-u);return day(d)}
 function cpT(t,btn,ok){var done=function(){if(btn)btn.textContent=ok||"✅ 복사됨! 카톡에 붙여넣기"};try{navigator.clipboard.writeText(t).then(done,function(){prompt("길게 눌러 복사하세요",t)})}catch(e){prompt("길게 눌러 복사하세요",t)}}
@@ -4860,10 +4879,10 @@ function bindPre(){app.querySelectorAll("[data-pw]").forEach(function(b){b.oncli
 function storyGls(){app.querySelectorAll(".sty .sen").forEach(function(e){glossify(e)});bindPre()}
 var PW=0,CMB=0;
 function head(){return '<div class="qh"><button class="x" id="xb" aria-label="그만하기">✕</button><div class="bar lbar"><i style="width:'+PW+'%"></i><b class="bhd" style="left:'+PW+'%">'+(PW<34?'🌱':PW<67?'🌿':'🌳')+'</b></div>'+((!T&&!S.nohearts)?'<span class="hp" id="hp">❤️ '+HP+'</span>':(!T&&Q.length?'<span class="hp qn">'+Math.min(qi+1,Q.length)+'<small>/'+Q.length+'</small></span>':''))+'</div>'}
-function foot(btn){return '<div class="foot" id="ft"><div><div class="msg" id="mg" role="status" aria-live="polite"></div><button class="btn" id="go" disabled>'+btn+'</button></div></div>'}
+function foot(btn){return '<div class="foot" id="ft"><div><div class="msg" id="mg" role="status" aria-live="polite"></div><button class="btn" id="go" disabled>'+btn+'</button>'+(T?'<button class="lvk" onclick="CMB=0;next()">🤔 잘 모르겠어요</button>':'')+'</div></div>'}
 
 function show(){
-  try{document.body.classList.add("ls");recKill()}catch(e){}
+  try{document.body.classList.add("ls");document.body.classList.toggle("lvt",!!T);recKill()}catch(e){}
   if(qi===0){PW=0;T0=Date.now()}
   document.querySelectorAll(".cf").forEach(function(x){x.remove()});
   if(qi>=Q.length)return finish();
@@ -5016,9 +5035,9 @@ function show(){
       this.dataset.done=1;verdict(ok,q.s[0]+pq1(q.s));this.textContent="계속";speak(q.s[0]);
     };
   }
-  $("xb").onclick=function(){var b=this;if(b.dataset.c){if(!T&&CU&&qi>=3)syncSubmit((CU.n||"레슨")+" · 중단 ("+qi+"/"+Q.length+")",CU.t,0,BASE,LM,S.xp,S.streak);if(!T&&qi>=1&&rsGet())setTimeout(function(){toast("⏸️ 저장했어요! 홈에서 이어서 할 수 있어요")},300);T=false;return home()}b.dataset.c=1;b.textContent="나가기?";b.classList.add("xq");setTimeout(function(){if(b.isConnected){delete b.dataset.c;b.textContent="✕";b.classList.remove("xq")}},2500)};
+  $("xb").onclick=function(){var b=this;if(b.dataset.c){if(!T&&CU&&qi>=3)syncSubmit(String(CU.n||"레슨").slice(0,18)+" · 중단 ("+qi+"/"+Q.length+") "+stopOk(),CU.t,0,BASE,LM,S.xp,S.streak);if(!T&&qi>=1&&rsGet())setTimeout(function(){toast("⏸️ 저장했어요! 홈에서 이어서 할 수 있어요")},300);T=false;document.body.classList.remove("lvt");return home()}b.dataset.c=1;b.textContent="나가기?";b.classList.add("xq");setTimeout(function(){if(b.isConnected){delete b.dataset.c;b.textContent="✕";b.classList.remove("xq")}},2500)};
   if(qi===0)CMB=0;
-  var bi=app.querySelector(".bar i"),bh=app.querySelector(".bhd"),tw=qi/Q.length*100;if(bi)requestAnimationFrame(function(){requestAnimationFrame(function(){bi.style.width=tw+"%";if(bh){bh.style.left=tw+"%";var ne=tw<34?"🌱":tw<67?"🌿":"🌳";if(bh.textContent!==ne){bh.textContent=ne;bh.classList.remove("grow");void bh.offsetWidth;bh.classList.add("grow")}}})});PW=tw;
+  var bi=app.querySelector(".bar i"),bh=app.querySelector(".bhd"),tw=T?qi/(4*LVN)*100:qi/Q.length*100;if(bi)requestAnimationFrame(function(){requestAnimationFrame(function(){bi.style.width=tw+"%";if(bh){bh.style.left=tw+"%";var ne=tw<34?"🌱":tw<67?"🌿":"🌳";if(bh.textContent!==ne){bh.textContent=ne;bh.classList.remove("grow");void bh.offsetWidth;bh.classList.add("grow")}}})});PW=tw;
   [].slice.call(app.children).forEach(function(c){if(!c.classList.contains("foot")&&!c.classList.contains("qh"))c.classList.add("qa")});
 }
 
