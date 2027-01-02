@@ -589,6 +589,8 @@ body.pdfmode .bkw{width:760px;box-sizing:border-box;padding:18px 20px}body.pdfmo
 @keyframes trCut{to{transform:scaleX(1)}}@keyframes trIn{from{opacity:0;visibility:hidden;transform:scale(.55)}1%{visibility:visible}to{opacity:1;visibility:visible;transform:none}}@keyframes trUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes trSp{0%{transform:scale(0) rotate(-120deg)}60%{transform:scale(1.35) rotate(12deg)}100%{transform:none}}
 :root[data-theme="dark"] .trx s{color:#ff9c93}:root[data-theme="dark"] .tro b{color:#7df0a8}:root[data-theme="dark"] .trp{background:#132234!important;border:1px solid #33496a}:root[data-theme="dark"] .trw{color:#e6eef7!important}:root[data-theme="dark"] .trs{background:#2b4a3a}:root[data-theme="dark"] .trp.tpan .trg{background:#2a3d55}:root[data-theme="dark"] .trapbox{background:#3a1f24}:root[data-theme="dark"] .rule{background:#163a28;color:#f2f8f4}:root[data-theme="dark"] .rlc span{background:#0f2a1d;border-color:#3b7a55}:root[data-theme="dark"] .hl{color:#7df0a8}:root[data-theme="dark"] .shd2{color:#7df0a8}:root[data-theme="dark"] .pse b{color:#1b7a45}:root[data-theme="dark"] .gsteps span{color:#c3d0dc}:root[data-theme="dark"] .gsteps span.now{color:#ffd978}:root[data-theme="dark"] .gsteps span.ok{color:#8ff0b2}:root[data-theme="dark"] .gchip{color:#8ff0b2}:root[data-theme="dark"] .mgc .mgf.mgt{color:#a9c8ff}:root[data-theme="dark"] .fcbk small{color:#c9d8c6}:root[data-theme="dark"] .btn.btn2 small{color:#dbe5ef}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .trx s{color:#ff9c93}:root:not([data-theme="light"]) .tro b{color:#7df0a8}:root:not([data-theme="light"]) .trp{background:#132234!important;border:1px solid #33496a}:root:not([data-theme="light"]) .trw{color:#e6eef7!important}:root:not([data-theme="light"]) .trs{background:#2b4a3a}:root:not([data-theme="light"]) .trp.tpan .trg{background:#2a3d55}:root:not([data-theme="light"]) .trapbox{background:#3a1f24}:root:not([data-theme="light"]) .rule{background:#163a28;color:#f2f8f4}:root:not([data-theme="light"]) .rlc span{background:#0f2a1d;border-color:#3b7a55}:root:not([data-theme="light"]) .hl{color:#7df0a8}:root:not([data-theme="light"]) .shd2{color:#7df0a8}:root:not([data-theme="light"]) .pse b{color:#1b7a45}:root:not([data-theme="light"]) .gsteps span{color:#c3d0dc}:root:not([data-theme="light"]) .gsteps span.now{color:#ffd978}:root:not([data-theme="light"]) .gsteps span.ok{color:#8ff0b2}:root:not([data-theme="light"]) .gchip{color:#8ff0b2}:root:not([data-theme="light"]) .mgc .mgf.mgt{color:#a9c8ff}:root:not([data-theme="light"]) .fcbk small{color:#c9d8c6}:root:not([data-theme="light"]) .btn.btn2 small{color:#dbe5ef}}
 .svp{display:inline-block;width:1em;height:1em;vertical-align:-.12em}.svp svg{width:100%;height:100%;display:block}
+.rdup{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff3cf;color:#6a4a00;font-weight:700;font-size:14.5px}
+:root[data-theme="dark"] .rdup{background:#3d3212;color:#ffe08a}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rdup{background:#3d3212;color:#ffe08a}}
 a.nb{text-decoration:none;text-align:center}
 body.pdfmode .wb{background:#fff;color:#111;padding:14px}body.pdfmode .wb .sub{color:#444}body.pdfmode .wb td,body.pdfmode .wb th{border-color:#999}body.pdfmode .ln{border-color:#666}
 </style>
@@ -1243,9 +1245,13 @@ READ[2]=READ[2].concat([
 /* 안 푼 것 → 푼 지 오래된 것 순서로 고르기 */
 function snKey(g){var s=String(g[0]).slice(0,60)+"|"+g[1],h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
 function fresh(pool,n){S.sn=S.sn||{};S.snc=S.snc||0;var du={},a=sh(pool).map(function(g){var k=snKey(g);return [S.sn[k]||0,k,g]}).filter(function(x){if(du[x[1]])return false;return du[x[1]]=1});a.sort(function(x,y){return x[0]-y[0]});return a.slice(0,n).map(function(x){S.sn[x[1]]=++S.snc;return x[2]})}
+/* 독해를 계속 맞히면(최근 8~10문제 중 90%) 3문제 중 1문제를 윗단계 지문으로 */
+function rdUp(ti){var a=(S.rdh||{})[ti]||[];return ti>=1&&ti<=3&&!!READ[ti+1]&&a.length>=8&&a.filter(Boolean).length/a.length>=.9}
+function rdPick(ti,n){var up=n>=3&&rdUp(ti)?1:0,L=fresh(READ[ti],n-up).map(function(g){return {k:"read",g:g,rt:ti}});if(up)fresh(READ[ti+1],1).forEach(function(g){L.push({k:"read",g:g,rt:ti,up:1})});return L}
+function rdMark(q,ok){var t=q.rt,o=ok?1:0;S.rdh=S.rdh||{};S.rdu=S.rdu||{};if(!q.up)S.rdh[t]=(S.rdh[t]||[]).concat(o).slice(-10);else{var a=S.rdu[t]=(S.rdu[t]||[]).concat(o).slice(-6);if(a.length>=6&&a.filter(Boolean).length<=2){S.rdh[t]=[];S.rdu[t]=[]}}save()}
 function focusItems(u,ti,f){
   var x=[],ws=sh(u.w);
-  if(f==="read"){var rp=READ[ti]||READ[2]||[];fresh(rp,3).forEach(function(r){x.push({k:"read",g:r})})}
+  if(f==="read"){x=x.concat(rdPick(READ[ti]?ti:2,3))}
   else if(f==="write"){ws.slice(0,2).forEach(function(w){x.push({k:"type",w:w})});sh(u.s).slice(0,2).forEach(function(s){x.push({k:"dict",s:s})});if(u.s.length)x.push({k:"arr",s:sh(u.s)[0]})}
   else if(f==="talk"){x.push({k:"sayd",g:talkAsSay(ti)});x.push({k:"sayd",g:talkAsSay(ti)});if(TALK[ti])fresh(TALK[ti],2).forEach(function(g){x.push({k:"talk",g:g})});var lq=lsentQ(u);if(lq)x.push(lq);ws.slice(0,1).forEach(function(w){x.push({k:"listen",w:w})})}
   else if(f==="review"){var lim=new Date();lim.setDate(lim.getDate()-7);var seen={},pool=[];Object.keys(S.ld||{}).forEach(function(i){if(UNITS[i]&&UNITS[i].t===u.t&&new Date(S.ld[i])>=lim)pool=pool.concat(UNITS[i].w)});pool=pool.concat(u.w).filter(function(w){if(seen[w[0]])return false;seen[w[0]]=1;return true});pool=sh(pool);
@@ -5304,7 +5310,7 @@ function startUnit(u,idx,focus,seen){
     ws.slice(2,hi?4:5).forEach(function(w){Q.push({k:kid?"lpic":"listen",w:w})});
     sh(u.s).slice(0,kid?1:2).forEach(function(s){Q.push({k:"arr",s:s})});
     if(TALK[ti])Q.push({k:"talk",g:fresh(TALK[ti],1)[0]});
-    if(READ[ti])Q.push({k:"read",g:fresh(READ[ti],1)[0]});
+    if(READ[ti])Q=Q.concat(rdPick(ti,1));
     Q=sh(Q).slice(0,8);if(focus)Q=Q.concat(sh(focusItems(u,ti,focus)).slice(0,4));
     Q.unshift({k:"say",s:sh(u.s)[0]});
   }else{
@@ -5323,7 +5329,7 @@ function startUnit(u,idx,focus,seen){
     if(ti>=2)us2.slice(0,6).sort(function(a,b){return a[0].length-b[0].length}).slice(0,ti>=3?2:1).forEach(function(x){if(x[0].split(" ").length<=10)SS.push({k:"write",s:x})});
     if(kid){var lq=lsentQ(u);if(lq)SS.push(lq)}
     var TK=[];if(TALK[ti])fresh(TALK[ti],4).forEach(function(g,j){TK.push({k:ti>=2&&j%2?"ltalk":"talk",g:g})});
-    var RD=[];if(READ[ti])fresh(READ[ti],ti>=4?4:3).forEach(function(g){RD.push({k:"read",g:g})});
+    var RD=[];if(READ[ti])RD=rdPick(ti,ti>=4?4:3);
     var GQ=[];for(var gi=0;gi<6&&GQ.length<3;gi++){var lgq=learnedGramQ(u.t);if(lgq&&!GQ.some(function(x){return x.g[0]===lgq.g[0]}))GQ.push(lgq)}
     var PV=[],pp=[];tierUnits(u.t).forEach(function(i){if(i!==idx&&S.done[i]&&!UNITS[i].cu)pp=pp.concat(UNITS[i].w)});pp=sh(pp);
     if(pp.length>=4)pp.slice(0,4).forEach(function(w,j){PV.push({k:j%2?"rword":"word",w:w,pool:pp})});
@@ -5351,7 +5357,9 @@ function wMean(t){glLoad();t=t.toLowerCase().replace(/’/g,"'");var c=[t],m;t=t
   if((m=/^(.*([b-df-hj-np-tv-z]))\2(ed|ing)$/.exec(t)))c.push(m[1]);
   for(var i=0;i<c.length;i++)if(c[i]&&WMP.hasOwnProperty(c[i]))return WMP[c[i]];return null}
 /* 아직 배우지 않은 단어인지: 기본 단어, 지금 단원, 끝낸 단원, 아래 단계 단어는 뺌 */
-function wMc(m,t){return m&&m[0]==="old"&&/years? old/i.test(t||"")?[m[0],"~살 (years old)"].concat(m.slice(2)):m}
+/* 글 속에서 뜻이 달라지는 단어 */
+var WCX=[["old",/years? old/i,"~살, ~년 된 (years old)"],["cold",/^(?![^]*\b(a|the|your|my|his|her|bad|terrible) cold\b(?! (day|night|winter|drink|water|wind|morning|weather)))/i,"추운, 차가운"],["lost",/\blost (the|a) (\w+ )?(game|race|match|contest)/i,"(경기에서) 졌다"],["lost",/\blost (his|her|my|their|the|our|a|it|some|money|all)\b/i,"잃어버렸다"],["setting",/setting the table/i,"(상을) 차리는"],["lives",/^(?![^]*\b(our|their|people's|human|daily|save|many) lives\b)/i,"산다"],["cook",/\b(a|the|good|great) cook\b/i,"요리사"]];
+function wMc(m,t){if(!m)return m;t=t||"";var k=String(m[0]).toLowerCase();for(var i=0;i<WCX.length;i++)if(WCX[i][0]===k&&WCX[i][1].test(t))return [m[0],WCX[i][2]].concat(m.slice(2));return m}
 function wNew(m){if(!m||m[3])return false;if(!m.u)return true;var ti=TIERS.indexOf(CU&&TIERS.indexOf(CU.t)>=0?CU.t:S.lv);return !m.u.some(function(u){return u===CU||(CU&&u.n===CU.n)||TIERS.indexOf(u.t)<ti||S.done[UNITS.indexOf(u)]})}
 function lkAdd(m){S.lk=S.lk||{};var k=m[0];S.lk[k]=[m[1],m[2]||"",((S.lk[k]||[])[2]||0)+1];var K=Object.keys(S.lk);if(K.length>60)delete S.lk[K[0]];save()}
 function glossify(el,host){if(!el)return 0;var N=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),x,c=0;host=host||el;while((x=w.nextNode()))N.push(x);
@@ -5359,7 +5367,8 @@ function glossify(el,host){if(!el)return 0;var N=[],w=document.createTreeWalker(
     g.onclick=function(ev){ev.stopPropagation();var o=app.querySelector(".glb"),same=o&&o._g===g;if(o)o.remove();app.querySelectorAll(".gls.on").forEach(function(z){z.classList.remove("on")});if(same)return;STK++;g.classList.add("on");speak(p);if(nw)lkAdd(m);var d=document.createElement("div");d.className="glb";d._g=g;d.innerHTML="<b>"+esc(((m[2]||"")+" "+m[0]).trim())+"</b> "+esc(m[1]);host.insertAdjacentElement("afterend",d)};f.appendChild(g)}else f.appendChild(document.createTextNode(p))});if(hit)t.parentNode.replaceChild(f,t)});
   return c}
 /* 읽기 전에 볼 새 단어 (최대 6개) */
-function preWords(texts,ans){var sn={},L=[];texts.forEach(function(t){(String(t).match(/[A-Za-z]+(?:['’][a-z]+)?/g)||[]).forEach(function(p){if(p.length<3||(p.length<6&&TIERS.indexOf(S.lv)>=3))return;var m=wMean(p);if(!m||sn[m[0]]||!wNew(m))return;sn[m[0]]=1;m=(function(o){var c=wMc(o,t);if(c!==o)c.u=o.u;return c})(m);var k=m[1].split(/[,(]/)[0].trim();if(ans&&k.length>1&&String(ans).indexOf(k.replace(/다$/,""))>=0)return;L.push(m)})});
+function opHit(m,ops){if(!ops||ops.some(function(o){return String(o).length>12}))return false;return String(m[1]).split(/[,(/]/).some(function(k){k=k.replace(/[)~]/g,"").trim();if(!k)return false;k={"빨강":"빨간","노랑":"노란","파랑":"파란","하양":"흰색","검정":"검은"}[k]||k;var b=k.replace(/다$/,"");return ops.some(function(o){o=String(o);return b.length>1?o.indexOf(b)>=0:o.split(/[\s,]+/).some(function(z){return z===k||z.replace(/[을를이가은는과와의에]$/,"")===k})})})}
+function preWords(texts,ans,ops){var sn={},L=[];texts.forEach(function(t){(String(t).match(/[A-Za-z]+(?:['’][a-z]+)?/g)||[]).forEach(function(p){if(p.length<3||(p.length<6&&TIERS.indexOf(S.lv)>=3))return;var m=wMean(p);if(!m||sn[m[0]]||!wNew(m))return;sn[m[0]]=1;m=(function(o){var c=wMc(o,t);if(c!==o)c.u=o.u;return c})(m);var k=m[1].split(/[,(]/)[0].trim();if(ans&&k.length>1&&String(ans).indexOf(k.replace(/다$/,""))>=0)return;if(opHit(m,ops))return;L.push(m)})});
   L.sort(function(a,b){return b[0].length-a[0].length});L=L.slice(0,6);if(!L.length)return '';
   return '<div class="prw"><p>📘 먼저 볼 새 단어</p><div>'+L.map(function(m){return '<button data-pw="'+esc(m[0])+'"><b>'+esc(m[0])+'</b> '+esc(m[1])+'</button>'}).join('')+'</div></div>'}
 function bindPre(){app.querySelectorAll("[data-pw]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();STK++;speak(b.dataset.pw,true)}})}
@@ -5479,9 +5488,9 @@ function show(){
     setTimeout(function(){try{ti.focus()}catch(e){}},200);
   }else if(q.k==="read"){
     var r=q.g,o4=sh([r[2],r[3],r[4],r[5]]);if(/^[①②③④⑤]/.test(r[2]))o4.sort();
-    h+='<p class="q">📖 '+esc(r[1])+'</p><div class="psg">'+esc(r[0]).replace(/_{3,}/g,'<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>').replace(/([①②③④⑤])\{([^}]+)\}/g,'<b>$1</b><u>$2</u>')+'</div><button class="tag say" data-say="'+esc(r[0].replace(/▶|\( [①②③④] \)|\([ABC]\)|_{3,}|[①②③④⑤{}]/g," ").replace(/\s+/g," "))+'" style="margin:-4px 0 12px">🔊 지문 듣기</button>';
+    h+=(q.up?'<p class="rdup">🌟 도전 지문 · 잘해서 한 단계 어려운 글이 나왔어요!</p>':'')+'<p class="q">📖 '+esc(r[1])+'</p><div class="psg">'+esc(r[0]).replace(/_{3,}/g,'<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>').replace(/([①②③④⑤])\{([^}]+)\}/g,'<b>$1</b><u>$2</u>')+'</div><button class="tag say" data-say="'+esc(r[0].replace(/▶|\( [①②③④] \)|\([ABC]\)|_{3,}|[①②③④⑤{}]/g," ").replace(/\s+/g," "))+'" style="margin:-4px 0 12px">🔊 지문 듣기</button>';
     o4.forEach(function(w,i){h+='<button class="opt rd" data-i="'+i+'">'+esc(w)+'</button>'});
-    h=h.replace('<div class="psg">',preWords([r[0]],r[1]+" "+r[2])+'<p class="sub" style="margin:0 0 6px">모르는 단어를 누르면 뜻이 나와요</p><div class="psg">');app.innerHTML=h+foot("확인");glossify(app.querySelector(".psg"));bindPre();
+    h=h.replace('<div class="psg">',preWords([r[0]],r[1]+" "+r[2],o4)+'<p class="sub" style="margin:0 0 6px">모르는 단어를 누르면 뜻이 나와요</p><div class="psg">');app.innerHTML=h+foot("확인");glossify(app.querySelector(".psg"));bindPre();
     bind(o4,r[2],r[2]);
   }else if(q.k==="talk"||q.k==="gram"){
     var g=q.g,tk=q.k==="talk",o3=sh([g[1],g[2],g[3]]);
@@ -5614,7 +5623,7 @@ function kindHtml(){var G={};Q.forEach(function(q){if(q.again||q.r==null)return;
   var TIP={w:"단어장에서 틀린 단어를 한 번 더 들어 봐요.",s:"문장을 소리 내어 세 번 읽으면 순서가 금방 외워져요.",t:"대화는 물어보는 말의 뜻을 먼저 생각해 봐요.",r:"글을 한 번 듣고, 모르는 단어를 눌러 본 다음 풀어요.",g:"문법 노트에서 규칙을 다시 보고 와요."};
   return '<div class="kdb"><b>오늘 레슨 돌아보기</b>'+L.map(function(x){var o=G[x[0]],p=Math.round(o[1]/o[0]*100);return '<div class="kdr"><span>'+x[1]+' '+x[2]+'</span><div class="rsb"><i class="'+(p<70?'lo':'')+'" style="width:'+Math.max(4,p)+'%"></i></div><em>'+o[1]+'/'+o[0]+'</em></div>'}).join('')+(lp<.8?'<small>💡 '+TIP[lo[0]]+'</small>':'<small>👏 골고루 잘했어요!</small>')+'</div>'}
 function verdict(ok,expl,badMsg){
-  var retry=!!(cur&&cur.again);if(!retry)kindMark(ok);
+  var retry=!!(cur&&cur.again);if(!retry)kindMark(ok);if(!retry&&!T&&cur&&cur.k==="read"&&cur.rt!=null)rdMark(cur,ok);
   if(ok){
     if(!retry)score++;
     if(!T)addXp(retry?XPR:XPQ);
